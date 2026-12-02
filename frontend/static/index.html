@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Trial Intelligence Agent | Type-2 Diabetes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --accent: #0284c7;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text-main); line-height: 1.6; padding: 24px; }
+        .container { max-width: 1360px; margin: 0 auto; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+        .title-badge { background: #dbeafe; color: var(--primary); padding: 5px 14px; border-radius: 9999px; font-size: 12px; font-weight: 600; }
+        .main-grid { display: grid; grid-template-columns: 460px 1fr; gap: 24px; }
+        @media (max-width: 1024px) { .main-grid { grid-template-columns: 1fr; } }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 24px; }
+        .card-header { font-size: 16px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+        textarea { width: 100%; height: 95px; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 14px; outline: none; resize: vertical; margin-bottom: 12px; }
+        textarea:focus { border-color: var(--primary-light); box-shadow: 0 0 0 2px rgba(59,130,246,0.2); }
+        .btn-primary { background: var(--primary); color: white; border: none; padding: 11px 22px; font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer; transition: background 0.2s; }
+        .btn-primary:hover { background: #172554; }
+        .sample-queries { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+        .chip { background: #f1f5f9; border: 1px solid var(--border); padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; color: var(--text-muted); font-weight: 500; }
+        .chip:hover { background: #e2e8f0; color: var(--text-main); }
+        .step-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+        .step-item:last-child { border-bottom: none; }
+        .step-badge { padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+        .step-badge.COMPLETED { background: #dcfce7; color: #166534; }
+        .step-badge.PASSED { background: #dcfce7; color: #166534; }
+        .step-badge.FLAGGED_DISCREPANCIES { background: #fef3c7; color: #92400e; }
+        .step-badge.ABSTAINED { background: #fee2e2; color: #991b1b; }
+        .step-badge.INSUFFICIENT_NUMERICAL_DATA { background: #f1f5f9; color: #475569; }
+        .evidence-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 14px; font-size: 13px; }
+        .meta-tag { font-size: 12px; font-weight: 600; color: var(--accent); }
+        .answer-content { font-size: 14.5px; line-height: 1.65; }
+        .answer-content h3 { font-size: 16px; margin: 18px 0 10px 0; color: var(--primary); font-weight: 700; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+        .answer-content table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; background: #ffffff; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+        /* Wide answer tables scroll inside their own box instead of widening the whole page */
+        .answer-content table { display: block; overflow-x: auto; max-width: 100%; }
+        .answer-content { min-width: 0; overflow-wrap: anywhere; }
+        .answer-content th, .answer-content td { padding: 9px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+        .answer-content th { background: #f1f5f9; font-weight: 600; color: #334155; }
+        .metric-pill { background: #f1f5f9; padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 500; }
+        .loading-spinner { display: none; margin-left: 10px; border: 3px solid #f3f3f3; border-top: 3px solid var(--primary); border-radius: 50%; width: 16px; height: 16px; animation: spin 1s linear infinite; vertical-align: middle; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1 style="font-size: 22px; font-weight: 700; color: var(--primary);">Clinical Trial Intelligence Agent</h1>
+                <p style="font-size: 13px; color: var(--text-muted);">Evidence-grounded 5-agent LangGraph RAG system for Type-2 Diabetes clinical trials</p>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <span class="title-badge">LangGraph 5-Agent Workflow</span>
+                <span class="title-badge" style="background:#e0e7ff; color:#3730a3;">all-MiniLM-L6-v2</span>
+                <span class="title-badge" style="background:#fef3c7; color:#92400e;">ChromaDB (613 Chunks)</span>
+            </div>
+        </header>
+
+        <div class="main-grid">
+            <!-- Left Column: Input & Workflow Trace -->
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <span>Clinical Query Input</span>
+                        <span style="font-size: 12px; color: var(--text-muted);">9 Grounded T2D Trials</span>
+                    </div>
+                    <textarea id="questionInput" placeholder="Enter clinical trial question (e.g., What was the primary MACE outcome in the SUSTAIN-6 trial for Semaglutide?)..."></textarea>
+                    <div style="display: flex; align-items: center;">
+                        <button class="btn-primary" id="runBtn" onclick="submitQuery()">
+                            Run Clinical Analysis
+                        </button>
+                        <div id="spinner" class="loading-spinner"></div>
+                    </div>
+                    <div class="sample-queries">
+                        <span style="font-size: 12px; color: var(--text-muted); align-self: center;">Quick test:</span>
+                        <div class="chip" onclick="setQuery('What was the primary MACE outcome in the SUSTAIN-6 trial for Semaglutide?')">SUSTAIN-6 (Semaglutide)</div>
+                        <div class="chip" onclick="setQuery('Did Liraglutide reduce cardiovascular mortality in the LEADER trial?')">LEADER (Liraglutide)</div>
+                        <div class="chip" onclick="setQuery('What were the primary endpoints for Dapagliflozin in DECLARE-TIMI 58?')">DECLARE (Dapagliflozin)</div>
+                        <div class="chip" onclick="setQuery('What is the commercial wholesale stock price of semaglutide?')">Off-corpus Abstention</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span>5-Agent Execution Trace</span>
+                        <span id="elapsedTime" style="font-size: 12px; color: var(--text-muted);">Idle</span>
+                    </div>
+                    <div id="workflowSteps">
+                        <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px 0;">
+                            Submit a clinical question to visualize LangGraph agent execution.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span>Verification Engine Audit</span>
+                        <span id="groundingScoreBadge" class="title-badge" style="background: #f1f5f9; color: var(--text-muted);">Score: --</span>
+                    </div>
+                    <div id="verificationContent" style="font-size: 13px; color: var(--text-muted);">
+                        Pending execution.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Structured Evidence-Grounded Final Answer & Chunks -->
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <span>Evidence-Grounded Final Answer</span>
+                        <span class="meta-tag" id="evidenceStatus">Waiting for query</span>
+                    </div>
+                    <div id="finalAnswer" class="answer-content" style="color: var(--text-muted);">
+                        Results and clinical trial findings will be rendered here with structured endpoint tables and source document citations.
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span>Retrieved Evidence Chunks</span>
+                        <span id="chunkCount" style="font-size: 12px; color: var(--text-muted);">0 Chunks</span>
+                    </div>
+                    <div id="evidenceList">
+                        <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px 0;">
+                            Retrieved chunks from ChromaDB will appear here with page numbers and cosine similarity scores.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setQuery(text) {
+            document.getElementById('questionInput').value = text;
+        }
+
+        async function submitQuery() {
+            const question = document.getElementById('questionInput').value.trim();
+            if (!question) return;
+
+            const btn = document.getElementById('runBtn');
+            const spinner = document.getElementById('spinner');
+            btn.disabled = true;
+            spinner.style.display = 'inline-block';
+            document.getElementById('finalAnswer').innerHTML = "<em>Analyzing clinical trial corpus and executing 5-agent LangGraph workflow...</em>";
+
+            try {
+                const response = await fetch('/api/query', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: question })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                renderResults(data);
+            } catch (err) {
+                document.getElementById('finalAnswer').innerHTML = `<span style="color: #ef4444;">Error executing query: ${err.message}</span>`;
+            } finally {
+                btn.disabled = false;
+                spinner.style.display = 'none';
+            }
+        }
+
+        // Lightweight markdown to HTML renderer for clean presentation
+        function formatMarkdown(md) {
+            if (!md) return "";
+            
+            // Format markdown tables
+            let lines = md.split('\n');
+            let inTable = false;
+            let tableHTML = "";
+            let outputLines = [];
+
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i].trim();
+                if (line.startsWith('|') && line.endsWith('|')) {
+                    if (!inTable) {
+                        inTable = true;
+                        tableHTML = "<table>";
+                        let headers = line.split('|').filter(c => c.trim().length > 0);
+                        tableHTML += "<thead><tr>" + headers.map(h => `<th>${h.trim()}</th>`).join('') + "</tr></thead><tbody>";
+                        // Skip divider line if next
+                        if (i + 1 < lines.length && lines[i+1].includes('---')) {
+                            i++;
+                        }
+                    } else {
+                        let cells = line.split('|').filter(c => c.trim().length > 0);
+                        tableHTML += "<tr>" + cells.map(c => `<td>${c.trim()}</td>`).join('') + "</tr>";
+                    }
+                } else {
+                    if (inTable) {
+                        inTable = false;
+                        tableHTML += "</tbody></table>";
+                        outputLines.push(tableHTML);
+                    }
+                    outputLines.push(line);
+                }
+            }
+            if (inTable) {
+                tableHTML += "</tbody></table>";
+                outputLines.push(tableHTML);
+            }
+
+            let html = outputLines.join('\n');
+            // Headings
+            html = html.replace(/### (.*?)\n/g, '<h3>$1</h3>');
+            // Bold
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            // Italics
+            html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            // Line breaks
+            html = html.replace(/\n\n/g, '<br><br>');
+            html = html.replace(/\n/g, '<br>');
+            return html;
+        }
+
+        function verificationSummary(vr) {
+            switch (vr.status) {
+                case 'ABSTAINED':
+                    return 'No answer was given because the evidence was insufficient.';
+                case 'PASSED':
+                    if ((vr.computed_numbers || []).length)
+                        return `Every number was found in its cited source or computed by a calculator tool (${vr.computed_numbers.join(', ')}).`;
+                    return (vr.uncited_numbers || []).length
+                        ? `Every number was found in its cited source; uncited numbers found in other retrieved passages: ${vr.uncited_numbers.join(', ')}.`
+                        : 'Every number in the answer was found in the source it cites.';
+                case 'NO_NUMERIC_CLAIMS':
+                    return 'The answer contains no numbers to check.';
+                case 'FLAGGED_DISCREPANCIES': {
+                    const parts = [];
+                    if ((vr.unverified_numbers || []).length) parts.push(`Not found in sources: ${vr.unverified_numbers.join(', ')}`);
+                    if ((vr.misattributed_numbers || []).length) parts.push(`Not in the cited source: ${vr.misattributed_numbers.join('; ')}`);
+                    if ((vr.invalid_citations || []).length) parts.push(`Invalid citations: ${vr.invalid_citations.join(', ')}`);
+                    return parts.join('. ') || 'Some claims could not be verified.';
+                }
+                default:
+                    return '';
+            }
+        }
+
+        function renderResults(data) {
+            document.getElementById('elapsedTime').innerText = `Elapsed: ${data.elapsed_seconds}s`;
+            document.getElementById('finalAnswer').innerHTML = formatMarkdown(data.final_answer);
+            document.getElementById('evidenceStatus').innerText = data.evidence_sufficient ? "Evidence Grounded ✓" : "Insufficient Evidence ⚠";
+
+            // Workflow steps
+            const stepsDiv = document.getElementById('workflowSteps');
+            stepsDiv.innerHTML = '';
+            data.workflow_steps.forEach(step => {
+                const div = document.createElement('div');
+                div.className = 'step-item';
+                div.innerHTML = `
+                    <span class="step-badge ${step.status}">${step.status}</span>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600;">${step.agent} <span style="font-weight: 400; color: var(--text-muted);">(${step.action})</span></div>
+                        <div style="color: var(--text-muted); margin-top: 2px;">${step.details}</div>
+                    </div>
+                `;
+                stepsDiv.appendChild(div);
+            });
+
+            // LangChain tool calls made by the Final Answer agent
+            (data.tool_calls || []).forEach(call => {
+                const args = Object.entries(call.args || {}).map(([k, v]) => `${k}=${v}`).join(', ');
+                const res = (call.result && typeof call.result === 'object')
+                    ? Object.entries(call.result).filter(([k]) => k !== 'note').map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join(' · ')
+                    : String(call.result || '').slice(0, 160) + (String(call.result || '').length > 160 ? '…' : '');
+                const div = document.createElement('div');
+                div.className = 'step-item';
+                div.innerHTML = `
+                    <span class="step-badge ${call.ok ? 'COMPLETED' : 'FLAGGED_DISCREPANCIES'}">TOOL</span>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600;">${call.name} <span style="font-weight: 400; color: var(--text-muted);">(${args})</span></div>
+                        <div style="color: var(--text-muted); margin-top: 2px;">${res}</div>
+                    </div>
+                `;
+                // Show tool calls right after the Final Answer agent that made them
+                const answerStep = [...stepsDiv.children].find(el => el.textContent.includes('Final Answer Agent'));
+                stepsDiv.insertBefore(div, answerStep ? answerStep.nextSibling : null);
+            });
+
+            // Verification report
+            const vr = data.verification_report || {};
+            const vrDiv = document.getElementById('verificationContent');
+            const badge = document.getElementById('groundingScoreBadge');
+            
+            const scoreVal = (vr.evidence_grounding_score !== undefined) ? vr.evidence_grounding_score : 0;
+            badge.innerText = (vr.status === "NO_NUMERIC_CLAIMS" || vr.status === "ABSTAINED")
+                ? 'Score: n/a' : `Score: ${(scoreVal * 100).toFixed(0)}%`;
+            
+            if (vr.status === "PASSED") {
+                badge.style.background = '#dcfce7';
+                badge.style.color = '#166534';
+            } else if (vr.status === "ABSTAINED") {
+                badge.style.background = '#fee2e2';
+                badge.style.color = '#991b1b';
+            } else {
+                badge.style.background = '#fef3c7';
+                badge.style.color = '#92400e';
+            }
+
+            vrDiv.innerHTML = `
+                <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                    <span class="metric-pill">Status: <strong>${vr.status || 'N/A'}</strong></span>
+                    <span class="metric-pill">Verified Claims: <strong>${vr.verified_claims || 0}</strong></span>
+                    <span class="metric-pill">Failed Claims: <strong>${vr.failed_claims || 0}</strong></span>
+                </div>
+                <div>${verificationSummary(vr)}</div>
+            `;
+
+            // Retrieved chunks
+            const chunksDiv = document.getElementById('evidenceList');
+            chunksDiv.innerHTML = '';
+            document.getElementById('chunkCount').innerText = `${data.retrieved_chunks.length} Chunks`;
+            data.retrieved_chunks.forEach((c, idx) => {
+                const item = document.createElement('div');
+                item.className = 'evidence-box';
+                item.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                        <span class="meta-tag">#${idx+1} ${c.doc_name} (Page ${c.page_number})</span>
+                        <span style="font-size: 11px; font-weight: 600; color: var(--primary);">Cosine Sim: ${c.similarity.toFixed(4)}</span>
+                    </div>
+                    <div style="color: #334155; font-size: 12px; max-height: 120px; overflow-y: auto;">${c.text}</div>
+                `;
+                chunksDiv.appendChild(item);
+            });
+        }
+    </script>
+</body>
+</html>

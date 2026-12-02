@@ -1,0 +1,189 @@
+{
+  "corpus_statistics": {
+    "total_documents": 9,
+    "total_pages": 152,
+    "total_characters": 792818,
+    "total_words": 115097,
+    "categories": {
+      "Guideline": 2,
+      "Supporting Paper": 3,
+      "Clinical Trial": 4
+    },
+    "documents": [
+      {
+        "name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+        "category": "Guideline",
+        "pages": 30,
+        "characters": 218059,
+        "words": 30646,
+        "size_kb": 1499.79
+      },
+      {
+        "name": "ADA Standards of Care 2026 \u2014 Pharmacologic Approaches to Glycemic Treatment.pdf",
+        "category": "Guideline",
+        "pages": 33,
+        "characters": 218001,
+        "words": 30490,
+        "size_kb": 1511.48
+      },
+      {
+        "name": "Cardiovascular Safety and Benefits of Semaglutide.pdf",
+        "category": "Supporting Paper",
+        "pages": 10,
+        "characters": 54837,
+        "words": 8059,
+        "size_kb": 2993.33
+      },
+      {
+        "name": "Cardiovascular, Renal and Metabolic Outcomes in Primary Prevention.pdf",
+        "category": "Supporting Paper",
+        "pages": 23,
+        "characters": 43794,
+        "words": 6482,
+        "size_kb": 974.35
+      },
+      {
+        "name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+        "category": "Clinical Trial",
+        "pages": 11,
+        "characters": 50083,
+        "words": 7680,
+        "size_kb": 407.78
+      },
+      {
+        "name": "Glycemia Reduction in Type 2 Diabetes \u2014 Glycemic Outcomes.pdf",
+        "category": "Clinical Trial",
+        "pages": 12,
+        "characters": 54489,
+        "words": 8325,
+        "size_kb": 845.05
+      },
+      {
+        "name": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+        "category": "Clinical Trial",
+        "pages": 12,
+        "characters": 53053,
+        "words": 8188,
+        "size_kb": 344.04
+      },
+      {
+        "name": "Obesity and Effects of Dapagliflozin on Cardiovascular and Renal Outcomes.pdf",
+        "category": "Supporting Paper",
+        "pages": 10,
+        "characters": 52021,
+        "words": 7677,
+        "size_kb": 1123.07
+      },
+      {
+        "name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+        "category": "Clinical Trial",
+        "pages": 11,
+        "characters": 48481,
+        "words": 7550,
+        "size_kb": 348.68
+      }
+    ]
+  },
+  "chunking_evaluations": [
+    {
+      "strategy": "Recursive",
+      "chunk_size": 1000,
+      "chunk_overlap": 200,
+      "total_chunks": 1035,
+      "avg_char_length": 912.2,
+      "min_char_length": 167,
+      "max_char_length": 999,
+      "notes": "Fine-grained semantic splits",
+      "delta_from_614_target": 421
+    },
+    {
+      "strategy": "Recursive",
+      "chunk_size": 1000,
+      "chunk_overlap": 100,
+      "total_chunks": 943,
+      "avg_char_length": 902.6,
+      "min_char_length": 87,
+      "max_char_length": 999,
+      "notes": "Fine-grained low overlap",
+      "delta_from_614_target": 329
+    },
+    {
+      "strategy": "Recursive",
+      "chunk_size": 1200,
+      "chunk_overlap": 150,
+      "total_chunks": 813,
+      "avg_char_length": 1075.3,
+      "min_char_length": 147,
+      "max_char_length": 1200,
+      "notes": "Medium chunk balance",
+      "delta_from_614_target": 199
+    },
+    {
+      "strategy": "Recursive",
+      "chunk_size": 1400,
+      "chunk_overlap": 200,
+      "total_chunks": 721,
+      "avg_char_length": 1234.0,
+      "min_char_length": 167,
+      "max_char_length": 1400,
+      "notes": "Coarse semantic splits",
+      "delta_from_614_target": 107
+    },
+    {
+      "strategy": "Recursive",
+      "chunk_size": 1600,
+      "chunk_overlap": 160,
+      "total_chunks": 613,
+      "avg_char_length": 1391.2,
+      "min_char_length": 138,
+      "max_char_length": 1600,
+      "notes": "Baseline reproduction candidate (~614 target)",
+      "delta_from_614_target": -1
+    },
+    {
+      "strategy": "Fixed-Size",
+      "chunk_size": 1000,
+      "chunk_overlap": 200,
+      "total_chunks": 1027,
+      "avg_char_length": 932.7,
+      "min_char_length": 152,
+      "max_char_length": 1000,
+      "notes": "Uniform token estimate",
+      "delta_from_614_target": 413
+    },
+    {
+      "strategy": "Fixed-Size",
+      "chunk_size": 1000,
+      "chunk_overlap": 100,
+      "total_chunks": 935,
+      "avg_char_length": 922.4,
+      "min_char_length": 105,
+      "max_char_length": 1000,
+      "notes": "Uniform token low overlap",
+      "delta_from_614_target": 321
+    },
+    {
+      "strategy": "Fixed-Size",
+      "chunk_size": 1200,
+      "chunk_overlap": 200,
+      "total_chunks": 830,
+      "avg_char_length": 1108.2,
+      "min_char_length": 167,
+      "max_char_length": 1200,
+      "notes": "Uniform medium chunks",
+      "delta_from_614_target": 216
+    },
+    {
+      "strategy": "Fixed-Size",
+      "chunk_size": 1400,
+      "chunk_overlap": 200,
+      "total_chunks": 714,
+      "avg_char_length": 1257.1,
+      "min_char_length": 167,
+      "max_char_length": 1400,
+      "notes": "Uniform coarse chunks",
+      "delta_from_614_target": 100
+    }
+  ],
+  "screenshot_evidence": "academic_deliverables\\screenshots\\U1_T06_Document_Validation.png"
+}
