@@ -23,7 +23,7 @@ Question ──► Planner agent ──► Retrieval agent (M2) ──► [enoug
               search queries,   by RRF)                  Analysis agent (extracts HR / CI / P values)
               off-topic check)                                 ▼
                                                   Final Answer agent: LangChain tool-calling agent
-                                                  (ChatGroq + tools: calculate_risk_reduction,
+                                                  (Gemini + tools: calculate_risk_reduction,
                                                    hazard_ratio_to_risk_reduction, search_trial_evidence)
                                                                ▼
                                                   Verification agent: every number checked against the
@@ -46,12 +46,12 @@ The agents are nodes of a LangGraph `StateGraph` (M3) sharing a typed state
 
 ## Setup
 
-Requires Python 3.11 and a free Groq API key from https://console.groq.com/keys.
+Requires Python 3.11 and a free Google AI Studio (Gemini) API key from https://aistudio.google.com/apikey.
 
 ```powershell
 py -3.11 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-copy .env.example .env        # then put your key on the GROQ_API_KEY= line
+copy .env.example .env        # then put your key on the GEMINI_API_KEY= line
 ```
 
 Download the 9 PDFs listed in [data_sources.md](data_sources.md) into `data/raw/`, then build the index:
@@ -68,7 +68,7 @@ Download the 9 PDFs listed in [data_sources.md](data_sources.md) into `data/raw/
 
 Open http://127.0.0.1:8000/. API: `POST /api/query` with `{"question": "..."}`, `GET /api/health`.
 
-Without a working Groq key the app still runs in an offline mode that only quotes statistics
+Without a working Gemini key the app still runs in an offline mode that only quotes statistics
 and sentences from the retrieved passages.
 
 ## Tests
@@ -84,7 +84,7 @@ the calculator tools, the LangChain tool loop, abstention, and the API.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `GROQ_MODEL` / `GROQ_FALLBACK_MODEL` | `openai/gpt-oss-120b` / `openai/gpt-oss-20b` | LLMs on Groq |
+| `LLM_MODEL` / `LLM_FALLBACK_MODEL` | `gemini-3.5-flash-lite` / `gemini-3.5-flash` | Gemini models (Google AI Studio) |
 | `MIN_EVIDENCE_SIMILARITY` | `0.40` | Best-passage cosine similarity needed to answer |
 | `COMPRESS_CONTEXT` | `true` | Send only relevant sentences of each passage to the LLM |
 | `CHUNK_SIZE` / `CHUNK_OVERLAP` | `1600` / `160` | Chunking (re-run ingestion after changing) |
@@ -104,7 +104,7 @@ academic_deliverables/       unit presentations and demonstration scripts
 
 ## Tech stack
 
-LangGraph · LangChain (tools, ChatGroq, text splitters) · Groq (gpt-oss-120b) · ChromaDB ·
+LangGraph · LangChain (tools, ChatGoogleGenerativeAI, text splitters) · Google Gemini (gemini-3.5-flash-lite) · ChromaDB ·
 sentence-transformers (all-MiniLM-L6-v2) · rank-bm25 · PyMuPDF · FastAPI
 
 ## Disclaimer

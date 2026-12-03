@@ -1,10 +1,10 @@
 """
 LangChain tool-calling agent used by the Final Answer step.
 
-ChatGroq (with the configured fallback model) is bound to the tools; the agent loops:
-model -> tool calls -> ToolMessages -> model, until it answers without calling a tool
-or MAX_ROUNDS is reached. Every call is logged so the UI can show it and the
-Verification agent can check numbers that came from a calculator.
+The Gemini chat model (ChatGoogleGenerativeAI, with the configured fallback model) is bound
+to the tools; the agent loops: model -> tool calls -> ToolMessages -> model, until it answers
+without calling a tool or MAX_ROUNDS is reached. Every call is logged so the UI can show it
+and the Verification agent can check numbers that came from a calculator.
 """
 
 import json
@@ -13,36 +13,29 @@ from typing import Any, Dict, List, Optional
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 
 from backend.app.core.config import settings
+from backend.app.core.llm_client import is_auth_error
 from backend.app.core.logging import get_logger
 
 logger = get_logger("tool_agent")
 
 MAX_ROUNDS = 4
 
-_chat_models = None
 
-
-def _get_chat_models():
-    """(primary, fallback) ChatGroq models, or None if Groq is not configured."""
-    global _chat_models
-    if _chat_models is None:
-        if not settings.GROQ_API_KEY:
-            return None
-        from langchain_groq import ChatGroq
-        common = dict(api_key=settings.GROQ_API_KEY, temperature=settings.GROQ_TEMPERATURE,
-                      max_retries=settings.GROQ_MAX_RETRIES)
-        _chat_models = (ChatGroq(model=settings.GROQ_MODEL, **common),
-                        ChatGroq(model=settings.GROQ_FALLBACK_MODEL, **common))
-    return _chat_models
+def _get_chat_models() -> List[Any]:
+    """The LLM client's Gemini models (main first); empty when no LLM is available."""
+    from backend.app.agents.workflow import get_llm_client  # late import: workflow imports this module
+    return get_llm_client().chat_models
 
 
 def run_tool_agent(system_prompt: str, user_prompt: str, tools: List[Any]) -> Optional[Dict[str, Any]]:
     """Run the tool-calling loop. Returns {"content", "model", "tool_calls"} or None if the LLM is unavailable."""
     models = _get_chat_models()
-    if models is None:
+    if not models:
         return None
-    primary, fallback = models
-    llm = primary.bind_tools(tools).with_fallbacks([fallback.bind_tools(tools)])
+    primary = models[0]
+    llm = primary.bind_tools(tools)
+    if len(models) > 1:
+        llm = llm.with_fallbacks([m.bind_tools(tools) for m in models[1:]])
     by_name = {t.name: t for t in tools}
 
     messages: List[Any] = [SystemMessage(system_prompt), HumanMessage(user_prompt)]
@@ -52,8 +45,8 @@ def run_tool_agent(system_prompt: str, user_prompt: str, tools: List[Any]) -> Op
             ai = llm.invoke(messages)
             messages.append(ai)
             if not ai.tool_calls:
-                model = (ai.response_metadata or {}).get("model_name", settings.GROQ_MODEL)
-                return {"content": ai.content or "", "model": model, "tool_calls": log}
+                model = (ai.response_metadata or {}).get("model_name", settings.LLM_MODEL)
+                return {"content": ai.text or "", "model": model, "tool_calls": log}
             for call in ai.tool_calls:
                 entry = {"name": call["name"], "args": call.get("args", {}), "ok": True}
                 try:
@@ -68,7 +61,10 @@ def run_tool_agent(system_prompt: str, user_prompt: str, tools: List[Any]) -> Op
                 messages.append(ToolMessage(content=content, tool_call_id=call["id"]))
         # Out of rounds: ask for a final answer without tools.
         ai = primary.invoke(messages + [HumanMessage("Answer now from the information above, without calling tools.")])
-        return {"content": ai.content or "", "model": settings.GROQ_MODEL, "tool_calls": log}
+        return {"content": ai.text or "", "model": settings.LLM_MODEL, "tool_calls": log}
     except Exception as e:
-        logger.warning(f"Tool-calling agent failed ({e}); falling back to plain generation.")
+        if is_auth_error(e):
+            from backend.app.agents.workflow import get_llm_client
+            get_llm_client().disable(str(e)[:200])
+        logger.warning(f"Tool-calling agent failed ({str(e)[:300]}); falling back to plain generation.")
         return None

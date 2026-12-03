@@ -1,7 +1,7 @@
 """
 Five-Agent Workflow implementation using LangGraph:
 1. Planner Agent: Identifies which corpus documents the question is about and writes search queries
-   (LLM-written when Groq is available, rule-based otherwise).
+   (LLM-written when Gemini is available, rule-based otherwise).
 2. Retrieval Agent: Runs hybrid search for every query - BM25, dense embeddings and small-to-big
    parent-document matching, fused with RRF - globally and restricted to the target documents,
    and decides whether the evidence is sufficient to answer.
@@ -14,7 +14,7 @@ Five-Agent Workflow implementation using LangGraph:
 
 import json
 import re
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from langgraph.graph import StateGraph, END
 
@@ -23,7 +23,8 @@ from backend.app.agents.tool_agent import run_tool_agent
 from backend.app.agents.tools import CALCULATOR_TOOLS, build_search_tool
 from backend.app.core.config import settings
 from backend.app.core.evidence import (
-    citation_segments, extract_numeric_claims, extract_statistics, find_claim_source, normalize_citations,
+    citation_segments, extract_numeric_claims, extract_stat_groups, extract_statistics, find_claim_source,
+    find_group_source, normalize_citations,
 )
 from backend.app.core.logging import get_logger
 from backend.app.core.llm_client import ClinicalLLMClient
@@ -112,7 +113,10 @@ CORPUS_TOPICS = [
     },
     {
         "label": "Primary Prevention",
-        "aliases": ["primary prevention"],
+        # The paper's own terms: a "multiple risk factors" (MRF) cohort without established ASCVD.
+        "aliases": ["primary prevention", "primary-prevention", "multiple risk factors", "multiple risk factor", "mrf",
+                    "no established cardiovascular disease", "without established cardiovascular disease",
+                    "without established atherosclerotic", "no established atherosclerotic", "without ascvd", "no ascvd"],
         "doc_keywords": ["primary prevention"],
         "query": "primary prevention cardiovascular renal metabolic outcomes",
     },
@@ -373,6 +377,9 @@ Rules:
 3. Do not use outside knowledge. If the sources do not answer the question, say so plainly and stop.
 4. Say whether a result is a primary or secondary endpoint only if the source says so.
 5. Be concise: at most about 250 words, using a short markdown table for statistics if helpful.
+5b. Report statistics for exactly the outcome and population the question asks about. When the question asks for a
+   trial's main result, use the primary outcome in the overall trial population, not a component outcome, subgroup
+   or secondary analysis. Passages often list several outcomes with similar numbers; check which one each value is for.
 6. Any table must end with a Source column giving the [S#] for that row, for example:
 | Outcome | Hazard ratio (95% CI) | P value | Source |
 | --- | --- | --- | --- |
@@ -425,6 +432,14 @@ def final_answer_agent(state: ClinicalTrialState) -> Dict[str, Any]:
         "use only those that answer the question):\n"
         + ("\n".join(stats_lines) or "- none found")
     )
+    revising = bool(state.get("needs_revision"))
+    if revising:
+        prompt += (
+            f"\n\nYour previous answer:\n{state.get('draft_answer', '')}\n\n"
+            f"A reviewer checked it against the sources and found these problems:\n{state.get('revision_feedback', '')}\n\n"
+            "Write a corrected answer that fixes every problem, following all the rules. "
+            "Use only statistics the sources report for the outcome and population asked about."
+        )
 
     # LangChain tool-calling agent (calculators + extra search). The search tool appends any new
     # passages to `sources`, so they are cited and verified like the original ones.
@@ -467,8 +482,8 @@ def final_answer_agent(state: ClinicalTrialState) -> Dict[str, Any]:
 
     step = {
         "agent": "Final Answer Agent",
-        "action": "LangChain Tool-Calling Agent & Cited Synthesis" if agent_result is not None
-                  else "Cited Synthesis & Output Generation",
+        "action": ("Revision: " if revising else "") + ("LangChain Tool-Calling Agent & Cited Synthesis" if agent_result is not None
+                  else "Cited Synthesis & Output Generation"),
         "status": "COMPLETED",
         "details": (
             f"Generated answer with {model_name}"
@@ -483,7 +498,8 @@ def final_answer_agent(state: ClinicalTrialState) -> Dict[str, Any]:
         "draft_answer": body,
         "final_answer": body + citations + DISCLAIMER,
         "retrieved_chunks": chunks,
-        "tool_calls": tool_calls,
+        # Keep calculator results from the first attempt so the verifier can still check them.
+        "tool_calls": (list(state.get("tool_calls", [])) if revising else []) + tool_calls,
         "workflow_steps": steps,
     }
 
@@ -559,10 +575,52 @@ def verification_agent(state: ClinicalTrialState) -> Dict[str, Any]:
     cited = [int(n) for n in re.findall(r"\[S(\d+)\]", body)]
     bad_citations = sorted({n for n in cited if not 1 <= n <= len(chunks)})
 
-    verified_count = sum(a["verified"] for a in audit_log)
-    failed_count = len(unverified) + len(misattributed) + len(bad_citations)
+    # Pairing check: an estimate and its CI must appear together in a source, not just separately.
+    mispaired = []
+    for sentence, cites in citation_segments(body):
+        cited_chunks = [chunks[n - 1] for n in cites if 1 <= n <= len(chunks)]
+        for est, lo, hi in extract_stat_groups(sentence):
+            if not find_group_source((est, lo, hi), cited_chunks or chunks) and not find_group_source((est, lo, hi), chunks):
+                text = f"{est} ({lo} to {hi})"
+                if text not in mispaired:
+                    mispaired.append(text)
 
-    if unverified or misattributed or bad_citations:
+    # Outcome check (LLM reviewer): is each statistic reported for the outcome the answer says?
+    revisions = state.get("revisions", 0)
+    outcome_issues = _check_outcomes(state.get("question", ""), body, chunks, state.get("tool_calls", []))
+
+    verified_count = sum(a["verified"] for a in audit_log)
+    failed_count = len(unverified) + len(misattributed) + len(bad_citations) + len(mispaired) + len(outcome_issues)
+
+    problems = []
+    if unverified:
+        problems.append("these numbers do not appear in any retrieved passage: " + ", ".join(unverified))
+    if misattributed:
+        problems.append("these numbers are not in the source they cite: " + "; ".join(misattributed))
+    if bad_citations:
+        problems.append("these citations point to sources that do not exist: "
+                        + ", ".join(f"[S{n}]" for n in bad_citations))
+    if mispaired:
+        problems.append("these estimates are paired with a confidence interval that the sources do not report "
+                        "for them: " + "; ".join(mispaired))
+    if outcome_issues:
+        problems.append("the reviewer found statistics attributed to the wrong outcome or population: "
+                        + "; ".join(f"{i['claim']}: {i['issue']}" for i in outcome_issues))
+
+    # Evaluator-optimizer: send the answer back once with the problems listed.
+    if problems and revisions < MAX_REVISIONS and get_llm_client().is_live:
+        steps = list(state.get("workflow_steps", []))
+        steps.append({
+            "agent": "Verification Agent",
+            "action": "Numerical, Citation & Outcome Fact-Checking",
+            "status": "REVISION_REQUESTED",
+            "details": f"Found {failed_count} problem(s); sending the answer back for revision "
+                       f"{revisions + 1} of {MAX_REVISIONS}: " + "; ".join(problems)[:400],
+        })
+        return {"needs_revision": True, "revisions": revisions + 1,
+                "revision_feedback": "\n".join(f"- {p}" for p in problems), "workflow_steps": steps}
+
+    if problems:
         status = "FLAGGED_DISCREPANCIES"
     elif audit_log:
         status = "PASSED"
@@ -576,42 +634,102 @@ def verification_agent(state: ClinicalTrialState) -> Dict[str, Any]:
         "failed_claims": failed_count,
         "unverified_numbers": unverified,
         "misattributed_numbers": misattributed,
+        "mispaired_statistics": mispaired,
+        "outcome_issues": outcome_issues,
         "uncited_numbers": uncited,
         "computed_numbers": computed,
         "invalid_citations": [f"S{n}" for n in bad_citations],
+        "revisions": revisions,
         "audit_log": audit_log[:25],
         "evidence_grounding_score": score,
     }
 
     final_answer = state.get("final_answer", "")
-    if status == "FLAGGED_DISCREPANCIES":
-        problems = []
-        if unverified:
-            problems.append("these numbers do not appear in any retrieved passage: " + ", ".join(unverified))
-        if misattributed:
-            problems.append("these numbers are not in the source they cite: " + "; ".join(misattributed))
-        if bad_citations:
-            problems.append("these citations point to sources that do not exist: "
-                            + ", ".join(f"[S{n}]" for n in bad_citations))
+    if problems:
         warning = "\n\n> **Verification warning:** " + "; ".join(problems) + ". Treat them as unverified."
         final_answer = final_answer.replace(SOURCES_HEADER, warning + SOURCES_HEADER, 1)
 
     step = {
         "agent": "Verification Agent",
-        "action": "Numerical & Citation Fact-Checking",
+        "action": "Numerical, Citation & Outcome Fact-Checking",
         "status": status,
         "details": (
             f"Checked {len(audit_log)} numbers against the sources they cite: "
             f"{len(claims_with('verified'))} in the cited source, {len(computed)} computed by a calculator tool, "
             f"{len(uncited)} uncited but in a retrieved "
             f"passage, {len(misattributed)} in the wrong source, {len(unverified)} not found; "
-            f"{len(bad_citations)} invalid citations."
+            f"{len(bad_citations)} invalid citations; {len(mispaired)} mis-paired estimate/CI; "
+            f"{len(outcome_issues)} outcome issue(s) from the reviewer"
+            + (f" after {revisions} revision(s)." if revisions else ".")
         ),
     }
     steps = list(state.get("workflow_steps", []))
     steps.append(step)
 
-    return {"verification_report": report, "final_answer": final_answer, "workflow_steps": steps}
+    return {"verification_report": report, "final_answer": final_answer, "workflow_steps": steps,
+            "needs_revision": False}
+
+
+MAX_REVISIONS = 1
+
+OUTCOME_CHECK_SYSTEM = (
+    "You audit answers about clinical trials against the source passages they cite. "
+    "You check meaning, not formatting. Reply with JSON only."
+)
+
+
+def _check_outcomes(
+    question: str, answer: str, chunks: List[Dict[str, Any]], tool_calls: Optional[List[Dict[str, Any]]] = None
+) -> List[Dict[str, str]]:
+    """Ask the LLM whether each statistic in the answer belongs to the outcome/population it is attributed to.
+
+    Calculator calls are shown with their inputs, so a calculation run on a statistic from the wrong
+    outcome is reported too.
+
+    Returns a list of {"claim", "issue"}. Empty when everything is correct, when the answer has no
+    statistics, or when no LLM is available (the rule-based checks still run).
+    """
+    llm = get_llm_client()
+    if not llm.is_live or not extract_numeric_claims(answer, question=question):
+        return []
+    cited = sorted({int(n) for n in re.findall(r"\[S(\d+)\]", answer) if 1 <= int(n) <= len(chunks)})
+    sources = "\n\n".join(
+        f"[S{i}] {chunks[i - 1].get('doc_name')}, page {chunks[i - 1].get('page_number')}:\n{chunks[i - 1].get('text', '')}"
+        for i in (cited or range(1, len(chunks) + 1))
+    )
+    calcs = "\n".join(
+        f"- {t['name']}({json.dumps(t.get('args', {}))}) -> {json.dumps(t.get('result'))}"
+        for t in (tool_calls or []) if t.get("name") != "search_trial_evidence"
+    )
+    calc_block = f"Calculator calls made for this answer ([Calc]):\n{calcs}\n\n" if calcs else ""
+    prompt = (
+        f"Question: {question}\n\nAnswer to audit:\n{answer}\n\n{calc_block}Source passages:\n{sources}\n\n"
+        "For every statistic in the answer (hazard ratio, confidence interval, P value, event rate or count), "
+        "check the passage it cites. Report a problem only if the value is attributed to a different outcome or "
+        "population than the one the passage reports it for, or if the answer presents a component, subgroup or "
+        "secondary result as the result the question asks about (for example as the trial's primary outcome). "
+        "Values cited as [Calc] come from a calculator: do not re-check its arithmetic, but do check every "
+        "source statistic in the same sentence, and report a calculator call whose inputs (for example a hazard "
+        "ratio or confidence interval) come from a different outcome or population than the answer states. "
+        'Return {"problems": [{"claim": "<statistic as written>", "issue": "<what the passage actually reports>"}]}, '
+        'or {"problems": []} if every statistic is correctly attributed.'
+    )
+    res = llm.generate(prompt=prompt, system_prompt=OUTCOME_CHECK_SYSTEM, max_tokens=1500)
+    if res.is_fallback:
+        return []
+    m = re.search(r"\{.*\}", res.content, re.S)
+    try:
+        problems = json.loads(m.group(0)).get("problems", []) if m else []
+    except (json.JSONDecodeError, AttributeError):
+        return []
+    return [
+        {"claim": str(p.get("claim", ""))[:120], "issue": str(p.get("issue", ""))[:300]}
+        for p in problems if isinstance(p, dict) and p.get("claim")
+    ][:5]
+
+
+def verification_routing(state: ClinicalTrialState) -> str:
+    return "final_answer_agent" if state.get("needs_revision") else END
 
 
 # --- Workflow Graph Builder ---
@@ -640,7 +758,12 @@ def build_clinical_trial_workflow():
     builder.add_edge("insufficient_evidence_handler", END)
     builder.add_edge("analysis_agent", "final_answer_agent")
     builder.add_edge("final_answer_agent", "verification_agent")
-    builder.add_edge("verification_agent", END)
+    # Evaluator-optimizer cycle: the verifier can send the answer back once for revision.
+    builder.add_conditional_edges(
+        "verification_agent",
+        verification_routing,
+        {"final_answer_agent": "final_answer_agent", END: END},
+    )
 
     return builder.compile()
 

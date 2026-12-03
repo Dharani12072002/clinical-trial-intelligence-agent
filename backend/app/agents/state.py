@@ -17,6 +17,9 @@ class ClinicalTrialState(TypedDict):
     verification_report: Dict[str, Any]
     draft_answer: str
     tool_calls: List[Dict[str, Any]]
+    needs_revision: bool
+    revisions: int
+    revision_feedback: str
     final_answer: str
     workflow_steps: List[Dict[str, str]]
     error: Optional[str]

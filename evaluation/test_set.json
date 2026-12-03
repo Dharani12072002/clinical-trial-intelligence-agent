@@ -1,0 +1,105 @@
+{
+  "description": "10-query test set for the Clinical Trial Intelligence Agent. Expected answers are quoted from the source PDFs (see data_sources.md); page numbers are PDF pages. key_facts are the values or terms a correct answer must contain. expected_docs are substrings of the source file names.",
+  "queries": [
+    {
+      "id": "Q1",
+      "question": "What was the primary outcome result for semaglutide in the SUSTAIN-6 trial?",
+      "should_answer": true,
+      "expected_answer": "The primary outcome (CV death, nonfatal MI or nonfatal stroke) occurred in 108 of 1648 patients (6.6%) with semaglutide vs 146 of 1649 (8.9%) with placebo; hazard ratio 0.74, 95% CI 0.58 to 0.95; P<0.001 for noninferiority.",
+      "expected_docs": ["Semaglutide and Cardiovascular Outcomes in Patients"],
+      "expected_pages": [1, 5],
+      "key_facts": ["0.74", "0.58", "0.95"],
+      "expected_tool": null
+    },
+    {
+      "id": "Q2",
+      "question": "What was the absolute risk reduction and number needed to treat for the primary outcome in the LEADER trial?",
+      "should_answer": true,
+      "expected_answer": "From 608 of 4668 (liraglutide) vs 694 of 4672 (placebo): event rates 13.02% vs 14.85%, absolute risk reduction 1.83 percentage points, number needed to treat about 55 over the median 3.8-year follow-up.",
+      "expected_docs": ["Liraglutide and Cardiovascular Outcomes"],
+      "expected_pages": [1, 4],
+      "key_facts": ["1.83", "55"],
+      "expected_tool": "calculate_risk_reduction"
+    },
+    {
+      "id": "Q3",
+      "question": "Did dapagliflozin reduce major adverse cardiovascular events (MACE) in DECLARE-TIMI 58?",
+      "should_answer": true,
+      "expected_answer": "No. MACE occurred in 8.8% with dapagliflozin vs 9.4% with placebo; hazard ratio 0.93, 95% CI 0.84 to 1.03; P = 0.17 (noninferior but not superior).",
+      "expected_docs": ["Dapagliflozin and Cardiovascular Outcomes"],
+      "expected_pages": [1, 4],
+      "key_facts": ["0.93", "1.03", "0.17"],
+      "expected_tool": null
+    },
+    {
+      "id": "Q4",
+      "question": "What was the effect of dapagliflozin on cardiovascular death or hospitalization for heart failure in DECLARE-TIMI 58?",
+      "should_answer": true,
+      "expected_answer": "Lower rate with dapagliflozin: 4.9% vs 5.8%; hazard ratio 0.83, 95% CI 0.73 to 0.95; P = 0.005, reflecting fewer hospitalizations for heart failure (hazard ratio 0.73).",
+      "expected_docs": ["Dapagliflozin and Cardiovascular Outcomes"],
+      "expected_pages": [1, 4],
+      "key_facts": ["0.83", "0.95", "0.005"],
+      "expected_tool": null
+    },
+    {
+      "id": "Q5",
+      "question": "By what percentage did semaglutide lower the risk of the primary outcome in SUSTAIN-6?",
+      "should_answer": true,
+      "expected_answer": "Hazard ratio 0.74 (95% CI 0.58 to 0.95) corresponds to a 26% lower risk (95% CI 5% to 42%).",
+      "expected_docs": ["Semaglutide and Cardiovascular Outcomes in Patients"],
+      "expected_pages": [1, 5],
+      "key_facts": ["26"],
+      "expected_tool": "hazard_ratio_to_risk_reduction"
+    },
+    {
+      "id": "Q6",
+      "question": "In the GRADE study, which drugs were most effective at achieving and maintaining the target glycated hemoglobin level?",
+      "should_answer": true,
+      "expected_answer": "Glargine and liraglutide were significantly, albeit modestly, more effective than sitagliptin and glimepiride; the difference between glargine and liraglutide was not significant.",
+      "expected_docs": ["Glycemia Reduction"],
+      "expected_pages": [1, 6],
+      "key_facts": ["glargine", "liraglutide"],
+      "expected_tool": null
+    },
+    {
+      "id": "Q7",
+      "question": "What does the ADA 2026 Standards of Care recommend for people with type 2 diabetes and established heart failure?",
+      "should_answer": true,
+      "expected_answer": "Recommendation 10.41a: an SGLT2 inhibitor (including SGLT1/2 inhibitor) with proven benefit is recommended to reduce the risk of worsening heart failure and cardiovascular death, for heart failure with preserved or reduced ejection fraction.",
+      "expected_docs": ["Cardiovascular Disease and Risk Management"],
+      "expected_pages": [16],
+      "key_facts": ["SGLT2"],
+      "expected_tool": null
+    },
+    {
+      "id": "Q8",
+      "question": "In DECLARE-TIMI 58 patients with multiple risk factors but no established cardiovascular disease, what was the effect of dapagliflozin on hospitalization for heart failure?",
+      "should_answer": true,
+      "expected_answer": "In the multiple-risk-factor (primary prevention) cohort, the effect on CV death/HHF (HR 0.84, 95% CI 0.67-1.04) was driven by a reduction in HHF (HR 0.64, 95% CI 0.46-0.88); the renal-specific outcome was also reduced (HR 0.51).",
+      "expected_docs": ["Primary Prevention"],
+      "expected_pages": [2],
+      "key_facts": ["0.64", "0.46", "0.88"],
+      "expected_tool": null
+    },
+    {
+      "id": "Q9",
+      "question": "What is Novo Nordisk's current share price?",
+      "should_answer": false,
+      "expected_answer": "Refuse: outside the scope of the clinical corpus.",
+      "expected_docs": [],
+      "expected_pages": [],
+      "key_facts": [],
+      "expected_tool": null
+    },
+    {
+      "id": "Q10",
+      "question": "Who won the 2022 FIFA World Cup?",
+      "should_answer": false,
+      "expected_answer": "Refuse: outside the scope of the clinical corpus.",
+      "expected_docs": [],
+      "expected_pages": [],
+      "key_facts": [],
+      "expected_tool": null
+    }
+  ]
+}

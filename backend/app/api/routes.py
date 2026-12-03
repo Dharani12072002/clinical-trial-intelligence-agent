@@ -29,6 +29,9 @@ async def process_clinical_query(req: ClinicalQueryRequest):
         "verification_report": {},
         "draft_answer": "",
         "tool_calls": [],
+        "needs_revision": False,
+        "revisions": 0,
+        "revision_feedback": "",
         "final_answer": "",
         "workflow_steps": [],
         "error": None

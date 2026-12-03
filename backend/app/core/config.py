@@ -29,12 +29,14 @@ class Settings(BaseSettings):
     # Send only the relevant sentences of each retrieved passage to the LLM
     COMPRESS_CONTEXT: bool = True
 
-    # LLM Settings
-    GROQ_API_KEY: str = ""
-    GROQ_MODEL: str = "openai/gpt-oss-120b"
-    GROQ_FALLBACK_MODEL: str = "openai/gpt-oss-20b"
-    GROQ_TEMPERATURE: float = 0.0
-    GROQ_MAX_RETRIES: int = 3
+    # LLM Settings (Google Gemini via Google AI Studio)
+    GEMINI_API_KEY: str = ""
+    LLM_MODEL: str = "gemini-3.5-flash-lite"
+    LLM_FALLBACK_MODEL: str = "gemini-3.5-flash"
+    LLM_TEMPERATURE: float = 0.0
+    LLM_MAX_RETRIES: int = 2
+    # Seconds before a single LLM request is abandoned (a stalled request otherwise waits forever)
+    LLM_TIMEOUT_S: float = 60.0
 
     # Server
     HOST: str = "127.0.0.1"

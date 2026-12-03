@@ -1,0 +1,66 @@
+{
+  "M1": {
+    "question": "What was the primary outcome result for semaglutide in the SUSTAIN-6 trial?",
+    "image": "ex_m1_live_chunks.png",
+    "answer": "In the SUSTAIN-6 trial, the preapproval trial to assess cardiovascular safety, semaglutide was shown to be noninferior to placebo for the primary outcome [S2][S3]. The composite primary outcome (death from cardiovascular causes, nonfatal myocardial infarction, or nonfatal stroke) occurred in 108 of 1648 patients (6.6%) in the semaglutide group and in 146 of 1649 patients (8.9%) in the placebo group [S3][S5].\n\n\nSources\n[S2] Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf, Page 2 (Chunk ID: `semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p02_c00`, Cosine Sim: 0.5890)\n[S3] Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf, Page 1 (Chunk ID: `semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p01_c01`, Cosine Sim: 0.6123)\n[S5] Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf, Page 5 (Chunk ID: `semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p05_c00`, Cosine Sim: 0.6352)\n\n---\nDisclaimer: For clinical research and educational support only; not for diagnostic or medical treatment decisions.",
+    "trace": "COMPLETED\nPlanner Agent (Clinical Question Decomposition)\nFocus: Semaglutide (SUSTAIN-6). 2 target document(s), 4 search queries (LLM + rules).\nCOMPLETED\nRetrieval Agent (Hybrid BM25 + Dense + Parent-Document Retrieval (RRF))\nKept 5 of 14 candidate chunks; best similarity 0.7339.\nCOMPLETED\nAnalysis Agent (Clinical Parameter Extraction)\nExtracted 18 statistics from 5 chunks in the target documents.\nCOMPLETED\nFinal Answer Agent (LangChain Tool-Calling Agent & Cited Synthesis)\nGenerated answer with gemini-3.5-flash-lite; cites 3 of 5 sources. Context compressed 7,283 -> 4,950 chars. No tools called.\nPASSED\nVerification Agent (Numerical, Citation & Outcome Fact-Checking)\nChecked 6 numbers against the sources they cite: 6 in the cited source, 0 computed by a calculator tool, 0 uncited but in a retrieved passage, 0 in the wrong source, 0 not found; 0 invalid citations; 0 mis-paired estimate/CI; 0 outcome issue(s) from the reviewer.",
+    "verification": "Status: PASSED\nVerified Claims: 6\nFailed Claims: 0\nEvery number in the answer was found in the source it cites.",
+    "elapsed": "Elapsed: 4.27s",
+    "chunks": [
+      "#1 Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf (Page 1)\nCosine Sim: 0.7299",
+      "#2 Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf (Page 2)\nCosine Sim: 0.5890",
+      "#3 Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf (Page 1)\nCosine Sim: 0.6123",
+      "#4 Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf (Page 6)\nCosine Sim: 0.7339",
+      "#5 Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf (Page 5)\nCosine Sim: 0.6352"
+    ],
+    "captured_at": "2026-12-02 21:27:17"
+  },
+  "M2": {
+    "question": "In the GRADE study, which drugs were most effective at achieving and maintaining the target glycated hemoglobin level?",
+    "image": "ex_m2_live_answer.png",
+    "answer": "In the GRADE study, glargine and liraglutide were significantly, albeit modestly, more effective in achieving and maintaining target glycated hemoglobin levels [S1]. Glargine was most effective in maintaining the glycated hemoglobin level at 7.5% or lower [S2]. Sitagliptin was the least effective treatment [S2].\n\n\nSources\n[S1] Glycemia Reduction in Type 2 Diabetes — Glycemic Outcomes.pdf, Page 1 (Chunk ID: `glycemia_reduction_in_type_2_diabetes_—_glycemic_outcomes_p01_c02`, Cosine Sim: 0.6247)\n[S2] Glycemia Reduction in Type 2 Diabetes — Glycemic Outcomes.pdf, Page 10 (Chunk ID: `glycemia_reduction_in_type_2_diabetes_—_glycemic_outcomes_p10_c00`, Cosine Sim: 0.6902)\n\n---\nDisclaimer: For clinical research and educational support only; not for diagnostic or medical treatment decisions.",
+    "trace": "COMPLETED\nPlanner Agent (Clinical Question Decomposition)\nFocus: GRADE (Glycemia Reduction). 1 target document(s), 5 search queries (LLM + rules).\nCOMPLETED\nRetrieval Agent (Hybrid BM25 + Dense + Parent-Document Retrieval (RRF))\nKept 5 of 14 candidate chunks; best similarity 0.6902.\nCOMPLETED\nAnalysis Agent (Clinical Parameter Extraction)\nExtracted 4 statistics from 5 chunks in the target documents.\nCOMPLETED\nFinal Answer Agent (LangChain Tool-Calling Agent & Cited Synthesis)\nGenerated answer with gemini-3.5-flash-lite; cites 2 of 5 sources. Context compressed 7,564 -> 5,788 chars. No tools called.\nPASSED\nVerification Agent (Numerical, Citation & Outcome Fact-Checking)\nChecked 1 numbers against the sources they cite: 1 in the cited source, 0 computed by a calculator tool, 0 uncited but in a retrieved passage, 0 in the wrong source, 0 not found; 0 invalid citations; 0 mis-paired estimate/CI; 0 outcome issue(s) from the reviewer.",
+    "verification": "Status: PASSED\nVerified Claims: 1\nFailed Claims: 0\nEvery number in the answer was found in the source it cites.",
+    "elapsed": "Elapsed: 3.67s",
+    "chunks": [
+      "#1 Glycemia Reduction in Type 2 Diabetes — Glycemic Outcomes.pdf (Page 1)\nCosine Sim: 0.6247",
+      "#2 Glycemia Reduction in Type 2 Diabetes — Glycemic Outcomes.pdf (Page 10)\nCosine Sim: 0.6902",
+      "#3 Glycemia Reduction in Type 2 Diabetes — Glycemic Outcomes.pdf (Page 8)\nCosine Sim: 0.6224",
+      "#4 Glycemia Reduction in Type 2 Diabetes — Glycemic Outcomes.pdf (Page 9)\nCosine Sim: 0.5725",
+      "#5 Glycemia Reduction in Type 2 Diabetes — Glycemic Outcomes.pdf (Page 6)\nCosine Sim: 0.5208"
+    ],
+    "captured_at": "2026-12-02 21:25:53"
+  },
+  "M3": {
+    "question": "What was the absolute risk reduction and number needed to treat for the primary outcome in the LEADER trial?",
+    "image": "ex_m3_live_tools.png",
+    "answer": "The provided source text states that the number of patients who would need to be treated to prevent one primary outcome event in 3 years was 66 [S6].\n\nBased on the primary outcome event counts reported in the LEADER trial (608 of 4668 patients [13.0%] in the liraglutide group vs. 694 of 4672 [14.9%] in the placebo group) [S2][S3], the absolute risk reduction and crude trial-duration number needed to treat calculated from these counts are as follows:\n\n\nMetric\tEstimate\tSource\nAbsolute Risk Reduction\t1.83%\t[Calc], [S2], [S3]\nNumber Needed to Treat (crude from event counts)\t55\t[Calc], [S2], [S3]\n\n\n\nSources\n[S2] Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf, Page 1 (Chunk ID: `liraglutide_and_cardiovascular_outcomes_in_type_2_diabetes_p01_c01`, Cosine Sim: 0.5887)\n[S3] Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf, Page 4 (Chunk ID: `liraglutide_and_cardiovascular_outcomes_in_type_2_diabetes_p04_c01`, Cosine Sim: 0.5890)\n[S6] Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf, Page 7 (Chunk ID: `liraglutide_and_cardiovascular_outcomes_in_type_2_diabetes_p07_c02`, Cosine Sim: 0.2476)\n\n---\nDisclaimer: For clinical research and educational support only; not for diagnostic or medical treatment decisions.",
+    "trace": "COMPLETED\nPlanner Agent (Clinical Question Decomposition)\nFocus: Liraglutide (LEADER). 1 target document(s), 5 search queries (LLM + rules).\nCOMPLETED\nRetrieval Agent (Hybrid BM25 + Dense + Parent-Document Retrieval (RRF))\nKept 5 of 17 candidate chunks; best similarity 0.6128.\nCOMPLETED\nAnalysis Agent (Clinical Parameter Extraction)\nExtracted 16 statistics from 5 chunks in the target documents.\nCOMPLETED\nFinal Answer Agent (LangChain Tool-Calling Agent & Cited Synthesis)\nGenerated answer with gemini-3.5-flash-lite; cites 3 of 6 sources. Context compressed 7,782 -> 4,607 chars. Tool calls: calculate_risk_reduction, search_trial_evidence.\nTOOL\nsearch_trial_evidence (trial=LEADER, query=number needed to treat LEADER trial primary outcome)\n[S4] Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf, page 12: view and meta-analysis. BMJ Open 2013;​3. 9. Marso SP, Poulter NR, Nissen SE, et …\nTOOL\ncalculate_risk_reduction (treatment_total=4668, treatment_events=608, control_events=694, control_total=4672)\ncontrol event rate percent: 14.85 · treatment event rate percent: 13.02 · absolute risk reduction percentage points: 1.83 · relative risk reduction percent: 12.3 · number needed to treat: 55\nPASSED\nVerification Agent (Numerical, Citation & Outcome Fact-Checking)\nChecked 9 numbers against the sources they cite: 7 in the cited source, 2 computed by a calculator tool, 0 uncited but in a retrieved passage, 0 in the wrong source, 0 not found; 0 invalid citations; 0 mis-paired estimate/CI; 0 outcome issue(s) from the reviewer.",
+    "verification": "Status: PASSED\nVerified Claims: 9\nFailed Claims: 0\nEvery number was found in its cited source or computed by a calculator tool (1.83%, 55).",
+    "elapsed": "Elapsed: 6.46s",
+    "chunks": [
+      "#1 Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf (Page 1)\nCosine Sim: 0.6128",
+      "#2 Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf (Page 1)\nCosine Sim: 0.5887",
+      "#3 Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf (Page 4)\nCosine Sim: 0.5890",
+      "#4 Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf (Page 12)\nCosine Sim: 0.2397",
+      "#5 Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf (Page 2)\nCosine Sim: 0.2407",
+      "#6 Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf (Page 7)\nCosine Sim: 0.2476"
+    ],
+    "captured_at": "2026-12-02 21:27:41"
+  },
+  "M4": {
+    "question": "Who won the 2022 FIFA World Cup?",
+    "image": "ex_m4_live_refusal.png",
+    "answer": "Evidence Insufficiency Notice\n\nStatus: ABSTAINED (No Grounded Evidence Found)\n\nThis question is outside the scope of the clinical trial corpus, so it is not answered.\n\nDisclaimer: For clinical research and educational support only; not for diagnostic or medical treatment decisions.",
+    "trace": "COMPLETED\nPlanner Agent (Clinical Question Decomposition)\nFocus: Whole corpus. 0 target document(s), 1 search queries (LLM + rules). Flagged as off-topic.\nINSUFFICIENT_EVIDENCE\nRetrieval Agent (Hybrid BM25 + Dense + Parent-Document Retrieval (RRF))\nKept 4 of 4 candidate chunks; question is outside the clinical scope of the corpus.\nABSTAINED\nFallback Handler (Abstention on Insufficient Evidence)\nQuestion is outside the scope of the clinical corpus.",
+    "verification": "Status: ABSTAINED\nVerified Claims: 0\nFailed Claims: 0\nNo answer was given because the evidence was insufficient.",
+    "elapsed": "Elapsed: 1.11s",
+    "chunks": [
+      "#1 Obesity and Effects of Dapagliflozin on Cardiovascular and Renal Outcomes.pdf (Page 10)\nCosine Sim: 0.0280",
+      "#2 ADA Standards of Care 2026 — Pharmacologic Approaches to Glycemic Treatment.pdf (Page 7)\nCosine Sim: 0.0679",
+      "#3 Obesity and Effects of Dapagliflozin on Cardiovascular and Renal Outcomes.pdf (Page 3)\nCosine Sim: 0.0565",
+      "#4 Glycemia Reduction in Type 2 Diabetes — Glycemic Outcomes.pdf (Page 6)\nCosine Sim: 0.0090"
+    ],
+    "captured_at": "2026-12-02 21:26:36"
+  }
+}

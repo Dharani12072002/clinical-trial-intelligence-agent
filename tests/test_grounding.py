@@ -28,7 +28,7 @@ def test_claim_matching_respects_number_boundaries():
 
 def test_offline_fallback_uses_only_retrieved_text():
     client = ClinicalLLMClient()
-    client._groq_client = None
+    client._models = []
     chunk = {"doc_name": "Doc.pdf", "page_number": 3, "text": "The hazard ratio was 0.91 (95% CI, 0.80 to 1.04)."}
     res = client.generate(prompt="x", question=SUSTAIN_Q, retrieved_context=[chunk])
     assert res.is_fallback
@@ -113,7 +113,7 @@ def test_retrieval_uses_hybrid_bm25_and_dense():
     assert any(c["bm25_rank"] is not None for c in chunks)
 
 
-# --- Paths and Groq settings ----------------------------------------------------
+# --- Paths and LLM (Gemini) settings ----------------------------------------------------
 
 def test_paths_resolve_from_any_directory(tmp_path, monkeypatch):
     from backend.app.core.config import settings
@@ -123,47 +123,71 @@ def test_paths_resolve_from_any_directory(tmp_path, monkeypatch):
     assert len(PDFLoader(raw_data_dir="data/raw").load_corpus()) == 9
 
 
-class _FakeGroq:
-    """Stands in for groq.Groq: fails for the listed models, records calls."""
-    def __init__(self, fail_models, error):
-        self.calls = []
-        fake = self
+class _FakeChat:
+    """Stands in for a LangChain chat model: fails with `error` or answers; records calls."""
+    def __init__(self, model, error=None, calls=None):
+        self.model, self.error, self.calls = model, error, calls if calls is not None else []
 
-        class Completions:
-            def create(self, model, messages, temperature, max_tokens):
-                fake.calls.append((model, temperature))
-                if model in fail_models:
-                    raise error
-                msg = type("M", (), {"content": f"answer from {model}"})
-                return type("R", (), {"choices": [type("C", (), {"message": msg})], "usage": None})
-
-        self.chat = type("Chat", (), {"completions": Completions()})()
+    def invoke(self, messages, **kwargs):
+        self.calls.append(self.model)
+        if self.error:
+            raise self.error
+        return type("AI", (), {"text": f"answer from {self.model}", "usage_metadata": None,
+                               "response_metadata": {"model_name": self.model}})()
 
 
-def test_groq_falls_back_to_second_model_with_configured_temperature():
-    from backend.app.core.config import settings
+def test_llm_falls_back_to_second_gemini_model():
     client = ClinicalLLMClient()
-    client._groq_client = _FakeGroq({client.model}, RuntimeError("model overloaded"))
+    calls = []
+    client._models = [_FakeChat(client.model, RuntimeError("503 UNAVAILABLE: high demand"), calls),
+                      _FakeChat(client.fallback_model, None, calls)]
     res = client.generate(prompt="hi")
     assert not res.is_fallback and res.model == client.fallback_model
-    assert [m for m, _ in client._groq_client.calls] == [client.model, client.fallback_model]
-    assert all(t == settings.GROQ_TEMPERATURE for _, t in client._groq_client.calls)
+    assert calls == [client.model, client.fallback_model]
 
 
-def test_groq_auth_error_switches_to_extractive_mode():
-    class AuthenticationError(Exception):
-        pass
+def test_rejected_api_key_switches_to_extractive_mode():
     client = ClinicalLLMClient()
-    fake = _FakeGroq({client.model, client.fallback_model}, AuthenticationError("Invalid API Key"))
-    client._groq_client = fake
+    calls = []
+    err = RuntimeError("400 INVALID_ARGUMENT: API key not valid. Please pass a valid API key. API_KEY_INVALID")
+    client._models = [_FakeChat(client.model, err, calls), _FakeChat(client.fallback_model, err, calls)]
     res = client.generate(prompt="Question: x", retrieved_context=[{"text": "HR 0.5", "doc_name": "d", "page_number": 1}])
-    assert res.is_fallback and len(fake.calls) == 1 and not client.is_live
+    assert res.is_fallback and calls == [client.model] and not client.is_live
 
 
 def test_citation_variants_are_normalized():
     from backend.app.core.evidence import normalize_citations
     assert normalize_citations("HR 0.74\u3010S3\u3011\u3010S5\u3011 and [S1, S2] and [S4; 6]") == \
         "HR 0.74[S3][S5] and [S1][S2] and [S4][S6]"
+    # Mixed source + calculator citations (Q5 in the final evaluation run) must keep the source.
+    assert normalize_citations("26% (HR 0.74) [S1, Calc] and 【Calc, S2】") == \
+        "26% (HR 0.74) [S1][Calc] and [Calc][S2]"
+
+
+def test_outcome_reviewer_sees_calculator_inputs_and_checks_calc_sentences(monkeypatch):
+    """The reviewer gets each calculator call's inputs and is not told to skip [Calc] sentences."""
+    seen = {}
+
+    class Reviewer:
+        is_live = True
+
+        def generate(self, prompt, system_prompt=None, **kw):
+            seen["prompt"] = prompt
+            return ClinicalLLMResponse(
+                content='{"problems": [{"claim": "0.74 (0.51 to 1.08)", "issue": "CI is for nonfatal MI"}]}',
+                model="stub", prompt_tokens=0, completion_tokens=0, total_tokens=0, is_fallback=False)
+
+    monkeypatch.setattr(wf, "_llm_client", Reviewer())
+    calls = [{"name": "hazard_ratio_to_risk_reduction", "ok": True,
+              "args": {"hazard_ratio": 0.74, "ci_lower": 0.51, "ci_upper": 1.08}, "result": {"x": 1}},
+             {"name": "search_trial_evidence", "ok": True, "args": {"query": "q"}, "result": "text"}]
+    issues = wf._check_outcomes(
+        "By what percentage did semaglutide lower the primary outcome?",
+        "Risk fell by 26% (HR 0.74; 95% CI, 0.51 to 1.08) [S1][Calc].",
+        [{"doc_name": "SUSTAIN-6.pdf", "page_number": 1, "text": "nonfatal MI 0.74 (0.51-1.08)"}], calls)
+    assert issues and issues[0]["claim"].startswith("0.74")
+    assert '"ci_lower": 0.51' in seen["prompt"] and "search_trial_evidence" not in seen["prompt"]
+    assert "Ignore values cited as [Calc]" not in seen["prompt"]
 
 
 def test_numbers_match_equivalent_spellings_and_skip_question_values():
@@ -225,3 +249,52 @@ def test_numbers_from_calculator_are_verified_as_computed(monkeypatch):
         {"question": "What was the absolute risk reduction in LEADER?", "workflow_steps": []})["verification_report"]
     assert report["computed_numbers"] == ["1.83%", "55"]
     assert report["unverified_numbers"] == ["9.99%"]
+
+
+# --- Pairing check, evaluator-optimizer loop, planner wording ----------------
+
+def test_estimate_and_ci_must_appear_together_in_source():
+    from backend.app.core.evidence import extract_stat_groups, find_group_source
+    src = [{"text": "primary outcome (hazard ratio, 0.74; 95% confidence interval [CI], 0.58 to 0.95). "
+                    "Nonfatal stroke: hazard ratio, 0.61 (95% CI, 0.38\u20130.99)"}]
+    assert extract_stat_groups("HR 0.74 (0.58 \u2013 0.95) and 26% (5%-42%)") == [("0.74", "0.58", "0.95")]
+    assert find_group_source(("0.74", "0.58", "0.95"), src)
+    assert find_group_source(("0.61", "0.38", "0.99"), src)
+    assert not find_group_source(("0.74", "0.38", "0.99"), src)  # real numbers, wrong pairing
+
+
+def test_evaluator_optimizer_revises_a_mispaired_answer(monkeypatch):
+    """First draft pairs a real HR with another outcome's CI; the verifier sends it back once."""
+    drafts = iter([
+        "Semaglutide lowered the primary outcome: hazard ratio 0.74 (0.38 to 0.99).",
+        "Semaglutide lowered the primary outcome: hazard ratio 0.74 (0.58 to 0.95).",
+    ])
+    monkeypatch.setattr(wf, "run_tool_agent", lambda *a, **k: {"content": next(drafts), "model": "stub", "tool_calls": []})
+    monkeypatch.setattr(wf, "_llm_client", _stub("unused"))
+    result = wf.clinical_workflow.invoke({"question": SUSTAIN_Q, "workflow_steps": []})
+    statuses = [s["status"] for s in result["workflow_steps"] if s["agent"] == "Verification Agent"]
+    assert statuses == ["REVISION_REQUESTED", "PASSED"]
+    assert result["verification_report"]["revisions"] == 1
+    assert "0.58 to 0.95" in result["draft_answer"]
+
+
+def test_revision_happens_at_most_once(monkeypatch):
+    monkeypatch.setattr(wf, "run_tool_agent", lambda *a, **k: {
+        "content": "Hazard ratio 0.74 (0.38 to 0.99).", "model": "stub", "tool_calls": []})
+    monkeypatch.setattr(wf, "_llm_client", _stub("unused"))
+    result = wf.clinical_workflow.invoke({"question": SUSTAIN_Q, "workflow_steps": []})
+    report = result["verification_report"]
+    assert report["status"] == "FLAGGED_DISCREPANCIES" and report["revisions"] == 1
+    assert report["mispaired_statistics"] == ["0.74 (0.38 to 0.99)"]
+
+
+def test_planner_recognises_multiple_risk_factor_wording():
+    labels = [t["label"] for t in wf._match_topics(
+        "Effect of dapagliflozin in patients with multiple risk factors but no established cardiovascular disease")]
+    assert "Primary Prevention" in labels
+
+
+def test_pairing_check_tolerates_manuscript_line_numbers():
+    from backend.app.core.evidence import find_group_source
+    assert find_group_source(("0.83", "0.73", "0.95"), [{"text": "(HHF/CVD; HR 0.83, 95% CI 0.73- 78 0.95), driven by"}])
+

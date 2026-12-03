@@ -106,14 +106,19 @@ def extract_numeric_claims(answer: str, question: str = "") -> List[str]:
 
 
 _CITE_RE = re.compile(r"\[S(\d+)\]")
-_ANY_CITE_RE = re.compile(r"[\[【]\s*(S\d+(?:\s*[,;]\s*S?\d+)*)\s*[\]】]")
+# One bracket holding several sources, possibly mixed with Calc: [S1, S3], [S1; 3], [S1, Calc], 【Calc, S2】
+_ANY_CITE_RE = re.compile(
+    r"[\[【]\s*((?:S\d+|Calc)(?:\s*[,;]\s*(?:S?\d+|Calc))*)\s*[\]】]", re.I
+)
 
 
 def normalize_citations(answer: str) -> str:
-    """Rewrite citation variants models produce (【S3】, [S1, S3], [S1; 3]) as [S1][S3]."""
+    """Rewrite citation variants models produce (【S3】, [S1, S3], [S1; 3], [S1, Calc]) as [S1][S3][Calc]."""
     def fix(m: re.Match) -> str:
-        return "".join(f"[S{n}]" for n in re.findall(r"\d+", m.group(1)))
-    answer = re.sub(r"[\[【]\s*Calc\s*[\]】]", "[Calc]", answer, flags=re.I)
+        out = []
+        for tok in re.split(r"\s*[,;]\s*", m.group(1).strip()):
+            out.append("[Calc]" if tok.lower() == "calc" else f"[S{re.sub(r'[^0-9]', '', tok)}]")
+        return "".join(out)
     return _ANY_CITE_RE.sub(fix, answer)
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z*#(\[])")
 
@@ -163,6 +168,49 @@ def _number_pattern(claim: str) -> re.Pattern:
         before = r"(?<![\d.])(?<!\d,)"  # but "262" must not match inside "1,262"
     body += (r"\." + re.escape(frac) + r"0*") if frac else r"(?:\.0+)?"
     return re.compile(before + body + r"(?!\d)(?!\.\d)(?!,\d)")
+
+
+# --- Statistic groups: an estimate with its confidence interval ---------------
+
+# "0.74 (0.58 to 0.95)", "0.74 (95% CI, 0.58-0.95)", "0.74; 95% CI 0.58 to 0.95".
+# Decimals only, so percentages such as "26% (5%-42%)" are not treated as a group.
+_DEC = r"(\d*\.\d+)"
+_GROUP_RE = re.compile(
+    _DEC + r"\s*(?:\(|;|,)\s*(?:95\s*%\s*(?:CI|confidence interval)\s*(?:\[CI\])?\s*[,:]?\s*)?"
+    + _DEC + r"\s*(?:to|-)\s*" + _DEC + r"\s*\)?"
+)
+
+
+def extract_stat_groups(answer: str) -> List[Tuple[str, str, str]]:
+    """(estimate, ci_low, ci_high) triples written in an answer."""
+    groups = []
+    for m in _GROUP_RE.finditer(normalize_text(answer)):
+        est, lo, hi = m.groups()
+        try:
+            if not float(lo) <= float(hi):
+                continue
+        except ValueError:
+            continue
+        if (est, lo, hi) not in groups:
+            groups.append((est, lo, hi))
+    return groups
+
+
+def find_group_source(group: Tuple[str, str, str], chunks: Iterable[Dict[str, Any]]) -> Dict[str, Any]:
+    """First chunk where the estimate is followed, within one statement, by exactly this CI.
+
+    Catches answers that pair a real estimate with a real interval from a different outcome,
+    e.g. "HR 0.74 (0.51 to 1.08)" when 0.74 belongs to the primary outcome and 0.51-1.08
+    to nonfatal MI. Each number alone would pass the per-number check.
+    """
+    est, lo, hi = (_number_pattern(n).pattern for n in group)
+    # Between estimate and CI: no other number, except the "95%" label ("0.74; 95% CI, 0.51 to 1.08").
+    # Manuscript PDFs carry line numbers that land inside a CI ("0.73- 78 0.95"); allow one such integer.
+    pattern = re.compile(est + r"(?:[^0-9]|95\s*%){0,50}?" + lo + r"\s*(?:to|-|,)\s*(?:\d{1,3}\s+)?" + hi, re.I)
+    for c in chunks:
+        if pattern.search(normalize_text(c.get("text", ""))):
+            return c
+    return {}
 
 
 def find_claim_source(claim: str, chunks: Iterable[Dict[str, Any]]) -> Dict[str, Any]:

@@ -1,0 +1,2112 @@
+{
+  "summary": {
+    "run_at": "2026-12-02T11:15:51",
+    "model": "openai/gpt-oss-120b",
+    "fallback_model": "openai/gpt-oss-20b",
+    "models_used": [
+      "openai/gpt-oss-120b"
+    ],
+    "queries": 10,
+    "answerable": 8,
+    "should_refuse": 2,
+    "M1": {
+      "documents": 9,
+      "pages": 152,
+      "chunks_indexed": 613,
+      "index_build": {
+        "load_s": 0.8,
+        "chunk_s": 0.0,
+        "embed_and_store_s": 27.6,
+        "total_s": 29.8,
+        "chunks": 613
+      },
+      "hit_rate@5": 0.875,
+      "page_hit_rate@5": 0.75
+    },
+    "M2": {
+      "mrr": 0.875,
+      "precision@5": 0.75,
+      "faithfulness": 0.98,
+      "citation_accuracy": 1.0,
+      "numbers_checked": 50,
+      "numbers_with_citation": 43,
+      "numbers_uncited": 6,
+      "retrieval_comparison_question_only": {
+        "dense_only": {
+          "hit_rate@5": 1.0,
+          "page_hit_rate@5": 0.375,
+          "mrr": 0.875,
+          "precision@5": 0.625
+        },
+        "hybrid": {
+          "hit_rate@5": 1.0,
+          "page_hit_rate@5": 0.875,
+          "mrr": 0.844,
+          "precision@5": 0.625
+        }
+      }
+    },
+    "M3": {
+      "routing_accuracy": 1.0,
+      "tool_selection_accuracy": 1.0,
+      "tool_calls": 2,
+      "tool_call_success_rate": 1.0,
+      "mean_latency_s": 23.7
+    },
+    "M4": {
+      "answer_correctness_key_fact_recall": 0.625,
+      "median_response_time_s": 25.41,
+      "untraceable_number_rate": 0.043
+    },
+    "baselines": {
+      "plain_llm": {
+        "answer_correctness_key_fact_recall": 0.625,
+        "untraceable_number_rate": 0.221,
+        "routing_accuracy": 0.9,
+        "median_response_time_s": 3.04
+      },
+      "plain_rag": {
+        "answer_correctness_key_fact_recall": 0.583,
+        "untraceable_number_rate": 0.078,
+        "routing_accuracy": 1.0,
+        "median_response_time_s": 17.69,
+        "hit_rate@5": 1.0
+      }
+    },
+    "rescored_note": "Baseline refusal detection corrected after the run (curly apostrophes, 'do not contain any information')."
+  },
+  "rows": [
+    {
+      "id": "Q1",
+      "question": "What was the primary outcome result for semaglutide in the SUSTAIN-6 trial?",
+      "should_answer": true,
+      "system": {
+        "latency_s": 5.45,
+        "answered": true,
+        "answer": "**Primary outcome (MACE\u202f=\u202fcardiovascular death, non\u2011fatal myocardial infarction, or non\u2011fatal stroke) in SUSTAIN\u20116**\n\n| Comparison | Events / Total (Percent) | Hazard ratio (95\u202f%\u202fCI) | P value | Source |\n|------------|--------------------------|------------------------|---------|--------|\n| Semaglutide vs placebo | 108\u202f/\u202f1648 (6.6\u202f%) vs 146\u202f/\u202f1649 (8.9\u202f%) | 0.74 (0.51\u202f\u2013\u202f1.08) | <\u202f0.001 | [S1][S3] |\n\nThe trial met its primary hypothesis, showing a lower rate of the composite cardiovascular outcome with semaglutide.",
+        "model": "openai/gpt-oss-120b",
+        "chunks": [
+          {
+            "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p01_c02",
+            "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+            "page_number": 1,
+            "similarity": 0.7299,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p02_c00",
+            "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+            "page_number": 2,
+            "similarity": 0.628,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p01_c01",
+            "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+            "page_number": 1,
+            "similarity": 0.6123,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p06_c01",
+            "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+            "page_number": 6,
+            "similarity": 0.7339,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "cardiovascular_safety_and_benefits_of_semaglutide_p04_c00",
+            "doc_name": "Cardiovascular Safety and Benefits of Semaglutide.pdf",
+            "page_number": 4,
+            "similarity": 0.6613,
+            "found_by_tool": null
+          }
+        ],
+        "tool_calls": [],
+        "verification": {
+          "status": "PASSED",
+          "verified_claims": 10,
+          "failed_claims": 0,
+          "unverified_numbers": [],
+          "misattributed_numbers": [],
+          "uncited_numbers": [],
+          "computed_numbers": [],
+          "invalid_citations": [],
+          "evidence_grounding_score": 1.0,
+          "audit_log": [
+            {
+              "claim": "108",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S1",
+                "S3"
+              ],
+              "found_in": "S3",
+              "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p01_c01",
+              "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+              "page_number": 1
+            },
+            {
+              "claim": "1648",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S1",
+                "S3"
+              ],
+              "found_in": "S3",
+              "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p01_c01",
+              "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+              "page_number": 1
+            },
+            {
+              "claim": "6.6%",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S1",
+                "S3"
+              ],
+              "found_in": "S1",
+              "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p01_c02",
+              "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+              "page_number": 1
+            },
+            {
+              "claim": "146",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S1",
+                "S3"
+              ],
+              "found_in": "S1",
+              "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p01_c02",
+              "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+              "page_number": 1
+            },
+            {
+              "claim": "1649",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S1",
+                "S3"
+              ],
+              "found_in": "S1",
+              "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p01_c02",
+              "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+              "page_number": 1
+            },
+            {
+              "claim": "8.9%",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S1",
+                "S3"
+              ],
+              "found_in": "S1",
+              "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p01_c02",
+              "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+              "page_number": 1
+            },
+            {
+              "claim": "0.74",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S1",
+                "S3"
+              ],
+              "found_in": "S1",
+              "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p01_c02",
+              "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+              "page_number": 1
+            },
+            {
+              "claim": "0.51",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S1",
+                "S3"
+              ],
+              "found_in": "S1",
+              "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p01_c02",
+              "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+              "page_number": 1
+            },
+            {
+              "claim": "1.08",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S1",
+                "S3"
+              ],
+              "found_in": "S1",
+              "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p01_c02",
+              "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+              "page_number": 1
+            },
+            {
+              "claim": "0.001",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S1",
+                "S3"
+              ],
+              "found_in": "S1",
+              "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p01_c02",
+              "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+              "page_number": 1
+            }
+          ]
+        },
+        "steps": [
+          "Planner Agent: [COMPLETED] Focus: Semaglutide (SUSTAIN-6). 2 target document(s), 5 search queries (LLM + rules).",
+          "Retrieval Agent: [COMPLETED] Kept 5 of 14 candidate chunks; best similarity 0.7339.",
+          "Analysis Agent: [COMPLETED] Extracted 12 statistics from 5 chunks in the target documents.",
+          "Final Answer Agent: [COMPLETED] Generated answer with openai/gpt-oss-120b; cites 2 of 5 sources. Context compressed 7,324 -> 5,318 chars. No tools called.",
+          "Verification Agent: [PASSED] Checked 10 numbers against the sources they cite: 10 in the cited source, 0 computed by a calculator tool, 0 uncited but in a retrieved passage, 0 in the wrong source, 0 not found; 0 invalid citations."
+        ],
+        "routing_correct": true,
+        "retrieval": {
+          "hit": true,
+          "page_hit": true,
+          "rr": 1.0,
+          "precision": 0.8
+        },
+        "key_fact_recall": 0.3333333333333333,
+        "numbers": 10,
+        "untraceable_numbers": [],
+        "citation": {
+          "attributed": 10,
+          "correct": 10,
+          "uncited": 0
+        },
+        "evidence_backed": {
+          "total": 10,
+          "backed": 10
+        }
+      },
+      "plain_llm": {
+        "latency_s": 1.01,
+        "answer": "**SUSTAIN\u20116 primary outcome (3\u2011point MACE: cardiovascular death, non\u2011fatal MI, or non\u2011fatal stroke)**  \n\n- **Event rates:** 6.5\u202f% in the semaglutide group vs\u202f8.9\u202f% in the placebo group.  \n- **Hazard ratio:** 0.74 (95\u202f%\u202fCI\u202f0.58\u202f\u2013\u202f0.95).  \n- **Relative risk reduction:** 26\u202f%.  \n- **Statistical significance:** p\u202f=\u202f0.02.  \n\nThus, semaglutide achieved a statistically significant 26\u202f% reduction in major adverse cardiovascular events compared with placebo.",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "answered": true,
+        "routing_correct": true,
+        "key_fact_recall": 1.0,
+        "numbers": 7,
+        "untraceable_numbers": []
+      },
+      "plain_rag": {
+        "latency_s": 1.23,
+        "answer": "In SUSTAIN\u20116 the primary composite endpoint (cardiovascular death, non\u2011fatal myocardial infarction or non\u2011fatal stroke) occurred in **6.6\u202f% of patients receiving semaglutide versus 8.9\u202f% on placebo**.  This corresponded to a **hazard ratio of 0.74 (95\u202f%\u202fCI\u202f0.58\u20130.95)**, which met the pre\u2011specified non\u2011inferiority criterion (p\u202f<\u202f0.001) and also achieved nominal superiority (p\u202f=\u202f0.02).\u30103\u2020L1-L7\u3011\u30101\u2020L9-L13\u3011",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "chunks": [
+          {
+            "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+            "page_number": 6,
+            "similarity": 0.739
+          },
+          {
+            "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+            "page_number": 4,
+            "similarity": 0.7332
+          },
+          {
+            "doc_name": "Cardiovascular Safety and Benefits of Semaglutide.pdf",
+            "page_number": 2,
+            "similarity": 0.7327
+          },
+          {
+            "doc_name": "Cardiovascular Safety and Benefits of Semaglutide.pdf",
+            "page_number": 4,
+            "similarity": 0.7154
+          },
+          {
+            "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+            "page_number": 2,
+            "similarity": 0.6856
+          }
+        ],
+        "answered": true,
+        "routing_correct": true,
+        "key_fact_recall": 1.0,
+        "numbers": 7,
+        "untraceable_numbers": [],
+        "retrieval": {
+          "hit": true,
+          "page_hit": false,
+          "rr": 1.0,
+          "precision": 0.6
+        }
+      }
+    },
+    {
+      "id": "Q2",
+      "question": "What was the absolute risk reduction and number needed to treat for the primary outcome in the LEADER trial?",
+      "should_answer": true,
+      "system": {
+        "latency_s": 35.09,
+        "answered": true,
+        "answer": "The primary composite outcome occurred in 608\u202fof\u202f4668 patients (13.0\u202f%) receiving liraglutide and in 694\u202fof\u202f4672 patients (14.9\u202f%) receiving placebo[S2].  \n\n| Metric | Value | Source |\n|---|---|---|\n| Absolute risk reduction | 1.83\u202fpercentage points | [Calc][S2] |\n| Number needed to treat (over trial follow\u2011up) | 55 | [Calc][S2] |",
+        "model": "openai/gpt-oss-120b",
+        "chunks": [
+          {
+            "chunk_id": "liraglutide_and_cardiovascular_outcomes_in_type_2_diabetes_p01_c02",
+            "doc_name": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 1,
+            "similarity": 0.6128,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "liraglutide_and_cardiovascular_outcomes_in_type_2_diabetes_p01_c01",
+            "doc_name": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 1,
+            "similarity": 0.5887,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "liraglutide_and_cardiovascular_outcomes_in_type_2_diabetes_p04_c01",
+            "doc_name": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 4,
+            "similarity": 0.589,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "liraglutide_and_cardiovascular_outcomes_in_type_2_diabetes_p12_c02",
+            "doc_name": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 12,
+            "similarity": 0.3007,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "liraglutide_and_cardiovascular_outcomes_in_type_2_diabetes_p07_c02",
+            "doc_name": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 7,
+            "similarity": 0.4828,
+            "found_by_tool": null
+          }
+        ],
+        "tool_calls": [
+          {
+            "name": "calculate_risk_reduction",
+            "args": {
+              "control_events": 694,
+              "control_total": 4672,
+              "treatment_events": 608,
+              "treatment_total": 4668
+            },
+            "ok": true,
+            "result": {
+              "control_event_rate_percent": 14.85,
+              "treatment_event_rate_percent": 13.02,
+              "absolute_risk_reduction_percentage_points": 1.83,
+              "relative_risk_reduction_percent": 12.3,
+              "number_needed_to_treat": 55,
+              "note": "Crude rates from event counts (not time-to-event); NNT is over the trial's follow-up."
+            }
+          }
+        ],
+        "verification": {
+          "status": "PASSED",
+          "verified_claims": 8,
+          "failed_claims": 0,
+          "unverified_numbers": [],
+          "misattributed_numbers": [],
+          "uncited_numbers": [],
+          "computed_numbers": [
+            "1.83",
+            "55"
+          ],
+          "invalid_citations": [],
+          "evidence_grounding_score": 1.0,
+          "audit_log": [
+            {
+              "claim": "608",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S2"
+              ],
+              "found_in": "S2",
+              "chunk_id": "liraglutide_and_cardiovascular_outcomes_in_type_2_diabetes_p01_c01",
+              "doc_name": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 1
+            },
+            {
+              "claim": "4668",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S2"
+              ],
+              "found_in": "S2",
+              "chunk_id": "liraglutide_and_cardiovascular_outcomes_in_type_2_diabetes_p01_c01",
+              "doc_name": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 1
+            },
+            {
+              "claim": "13.0%",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S2"
+              ],
+              "found_in": "S2",
+              "chunk_id": "liraglutide_and_cardiovascular_outcomes_in_type_2_diabetes_p01_c01",
+              "doc_name": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 1
+            },
+            {
+              "claim": "694",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S2"
+              ],
+              "found_in": "S2",
+              "chunk_id": "liraglutide_and_cardiovascular_outcomes_in_type_2_diabetes_p01_c01",
+              "doc_name": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 1
+            },
+            {
+              "claim": "4672",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S2"
+              ],
+              "found_in": "S2",
+              "chunk_id": "liraglutide_and_cardiovascular_outcomes_in_type_2_diabetes_p01_c01",
+              "doc_name": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 1
+            },
+            {
+              "claim": "14.9%",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S2"
+              ],
+              "found_in": "S2",
+              "chunk_id": "liraglutide_and_cardiovascular_outcomes_in_type_2_diabetes_p01_c01",
+              "doc_name": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 1
+            },
+            {
+              "claim": "1.83",
+              "outcome": "computed",
+              "verified": true,
+              "cited": [
+                "S2"
+              ],
+              "found_in": "Calc",
+              "chunk_id": "calc",
+              "doc_name": "calculate_risk_reduction tool",
+              "page_number": null
+            },
+            {
+              "claim": "55",
+              "outcome": "computed",
+              "verified": true,
+              "cited": [
+                "S2"
+              ],
+              "found_in": "Calc",
+              "chunk_id": "calc",
+              "doc_name": "calculate_risk_reduction tool",
+              "page_number": null
+            }
+          ]
+        },
+        "steps": [
+          "Planner Agent: [COMPLETED] Focus: Liraglutide (LEADER). 1 target document(s), 5 search queries (LLM + rules).",
+          "Retrieval Agent: [COMPLETED] Kept 5 of 18 candidate chunks; best similarity 0.6128.",
+          "Analysis Agent: [COMPLETED] Extracted 16 statistics from 5 chunks in the target documents.",
+          "Final Answer Agent: [COMPLETED] Generated answer with openai/gpt-oss-120b; cites 1 of 5 sources. Context compressed 7,792 -> 4,572 chars. Tool calls: calculate_risk_reduction.",
+          "Verification Agent: [PASSED] Checked 8 numbers against the sources they cite: 6 in the cited source, 2 computed by a calculator tool, 0 uncited but in a retrieved passage, 0 in the wrong source, 0 not found; 0 invalid citations."
+        ],
+        "routing_correct": true,
+        "retrieval": {
+          "hit": true,
+          "page_hit": true,
+          "rr": 1.0,
+          "precision": 1.0
+        },
+        "key_fact_recall": 1.0,
+        "numbers": 8,
+        "untraceable_numbers": [],
+        "citation": {
+          "attributed": 8,
+          "correct": 8,
+          "uncited": 0
+        },
+        "evidence_backed": {
+          "total": 8,
+          "backed": 8
+        },
+        "expected_tool_called": true
+      },
+      "plain_llm": {
+        "latency_s": 1.71,
+        "answer": "**LEADER trial (liraglutide vs placebo)**  \n- **Primary composite outcome (CV death, non\u2011fatal MI, or non\u2011fatal stroke)**  \n  - Event rate: **13.0\u202f%** with liraglutide vs **14.9\u202f%** with placebo.  \n  - **Absolute Risk Reduction (ARR):** **1.9\u202f%** (0.019).  \n  - **Number Needed to Treat (NNT):** **\u2248\u202f53** patients (1\u202f\u00f7\u202f0.019) over the median 3.8\u2011year follow\u2011up (95\u202f%\u202fCI \u2248\u202f33\u2013125).  \n\nThese figures are taken from the original LEADER publication (Marso\u202fet\u202fal., *NEJM* 2016).",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "answered": true,
+        "routing_correct": true,
+        "key_fact_recall": 0.0,
+        "numbers": 8,
+        "untraceable_numbers": [
+          "0.019",
+          "53"
+        ]
+      },
+      "plain_rag": {
+        "latency_s": 1.21,
+        "answer": "The LEADER trial showed that the primary composite cardiovascular outcome occurred in **13.0\u202f% of patients receiving liraglutide** versus **14.9\u202f% of those receiving placebo**.  \n\n* **Absolute risk reduction (ARR):** 14.9\u202f%\u202f\u2212\u202f13.0\u202f%\u202f=\u202f**1.9\u202f%**.  \n* **Number needed to treat (NNT):** 1\u202f\u00f7\u202f0.019\u202f\u2248\u202f**53** patients need to be treated with liraglutide for the duration of the trial to prevent one primary outcome event.",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "chunks": [
+          {
+            "doc_name": "Cardiovascular, Renal and Metabolic Outcomes in Primary Prevention.pdf",
+            "page_number": 8,
+            "similarity": 0.4935
+          },
+          {
+            "doc_name": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 3,
+            "similarity": 0.487
+          },
+          {
+            "doc_name": "Glycemia Reduction in Type 2 Diabetes \u2014 Glycemic Outcomes.pdf",
+            "page_number": 4,
+            "similarity": 0.4811
+          },
+          {
+            "doc_name": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 2,
+            "similarity": 0.4764
+          },
+          {
+            "doc_name": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 3,
+            "similarity": 0.4319
+          }
+        ],
+        "answered": true,
+        "routing_correct": true,
+        "key_fact_recall": 0.0,
+        "numbers": 5,
+        "untraceable_numbers": [
+          "0.019",
+          "53"
+        ],
+        "retrieval": {
+          "hit": true,
+          "page_hit": false,
+          "rr": 0.5,
+          "precision": 0.6
+        }
+      }
+    },
+    {
+      "id": "Q3",
+      "question": "Did dapagliflozin reduce major adverse cardiovascular events (MACE) in DECLARE-TIMI 58?",
+      "should_answer": true,
+      "system": {
+        "latency_s": 25.89,
+        "answered": true,
+        "answer": "Dapagliflozin did **not** produce a statistically significant reduction in major adverse cardiovascular events (MACE) in the DECLARE\u2011TIMI\u202f58 trial. The trial showed non\u2011inferiority for MACE (hazard ratio\u202f1.01; 95\u202f%\u202fCI\u202f0.86\u202fto\u202f1.20) and the difference was not significant (P\u202f=\u202f0.25)[S4]. The authors explicitly state that dapagliflozin \u201cdid not result in a significantly lower rate of MACE than placebo\u201d[S1][S3].\n\n| Outcome | Hazard ratio (95\u202f%\u202fCI) | P value | Source |\n|---|---|---|---|\n| MACE (cardiovascular death, MI, or ischemic stroke) | 1.01 (0.86\u20131.20) | 0.25 | [S4] |",
+        "model": "openai/gpt-oss-120b",
+        "chunks": [
+          {
+            "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p08_c00",
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 8,
+            "similarity": 0.7453,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p01_c02",
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 1,
+            "similarity": 0.6751,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p10_c02",
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 10,
+            "similarity": 0.7314,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p06_c00",
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 6,
+            "similarity": 0.648,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p08_c01",
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 8,
+            "similarity": 0.6861,
+            "found_by_tool": null
+          }
+        ],
+        "tool_calls": [],
+        "verification": {
+          "status": "PASSED",
+          "verified_claims": 4,
+          "failed_claims": 0,
+          "unverified_numbers": [],
+          "misattributed_numbers": [],
+          "uncited_numbers": [],
+          "computed_numbers": [],
+          "invalid_citations": [],
+          "evidence_grounding_score": 1.0,
+          "audit_log": [
+            {
+              "claim": "1.01",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S4"
+              ],
+              "found_in": "S4",
+              "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p06_c00",
+              "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 6
+            },
+            {
+              "claim": "0.86",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S4"
+              ],
+              "found_in": "S4",
+              "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p06_c00",
+              "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 6
+            },
+            {
+              "claim": "1.20",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S4"
+              ],
+              "found_in": "S4",
+              "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p06_c00",
+              "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 6
+            },
+            {
+              "claim": "0.25",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S4"
+              ],
+              "found_in": "S4",
+              "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p06_c00",
+              "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 6
+            }
+          ]
+        },
+        "steps": [
+          "Planner Agent: [COMPLETED] Focus: Dapagliflozin (DECLARE-TIMI 58). 2 target document(s), 5 search queries (LLM + rules).",
+          "Retrieval Agent: [COMPLETED] Kept 5 of 15 candidate chunks; best similarity 0.7453.",
+          "Analysis Agent: [COMPLETED] Extracted 8 statistics from 5 chunks in the target documents.",
+          "Final Answer Agent: [COMPLETED] Generated answer with openai/gpt-oss-120b; cites 3 of 5 sources. Context compressed 7,297 -> 5,695 chars. No tools called.",
+          "Verification Agent: [PASSED] Checked 4 numbers against the sources they cite: 4 in the cited source, 0 computed by a calculator tool, 0 uncited but in a retrieved passage, 0 in the wrong source, 0 not found; 0 invalid citations."
+        ],
+        "routing_correct": true,
+        "retrieval": {
+          "hit": true,
+          "page_hit": true,
+          "rr": 1.0,
+          "precision": 1.0
+        },
+        "key_fact_recall": 0.0,
+        "numbers": 4,
+        "untraceable_numbers": [],
+        "citation": {
+          "attributed": 4,
+          "correct": 4,
+          "uncited": 0
+        },
+        "evidence_backed": {
+          "total": 4,
+          "backed": 4
+        }
+      },
+      "plain_llm": {
+        "latency_s": 4.84,
+        "answer": "Yes \u2013 dapagliflozin met the **non\u2011inferiority** criterion for the 3\u2011point MACE composite (cardiovascular death, myocardial infarction, or stroke) in the DECLARE\u2011TIMI\u202f58 trial, but it did **not achieve a statistically significant superiority reduction.\n\n| Outcome | Dapagliflozin (n\u224817\u202f160) | Placebo (n\u224817\u202f160) | Hazard ratio (95\u202f%\u202fCI) | p\u2011value |\n|---------|--------------------------|-------------------|------------------------|---------|\n| 3\u2011point MACE (first event) | 10.5\u202f% (1\u202f822 events) | 11.5\u202f% (1\u202f979 events) | **0.93 (0.84\u20131.03)** | 0.17 (superiority) |\n| Cardiovascular death | 3.1\u202f% | 3.4\u202f% | 0.92 (0.78\u20131.08) | \u2014 |\n| Myocardial infarction | 3.4\u202f% | 3.9\u202f% | 0.88 (0.73\u20131.06) | \u2014 |\n| Stroke | 1.5\u202f% | 1.6\u202f%",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "answered": true,
+        "routing_correct": true,
+        "key_fact_recall": 1.0,
+        "numbers": 21,
+        "untraceable_numbers": [
+          "160",
+          "10.5%",
+          "822",
+          "11.5%",
+          "979",
+          "3.1%",
+          "1.08"
+        ]
+      },
+      "plain_rag": {
+        "latency_s": 23.05,
+        "answer": "No. In the DECLARE\u2011TIMI\u202f58 trial dapagliflozin was **non\u2011inferior** to placebo for the primary safety composite (MACE) but it did **not produce a statistically significant reduction** in that outcome.\n\n* Overall MACE occurred in **9.4\u202f% of participants** in both the dapagliflozin and placebo arms.  \n* The hazard ratio for MACE was **0.93** (95\u202f%\u202fCI\u202f0.84\u202f\u2013\u202f1.03; **P\u202f=\u202f0.17**)\u30104\u2020L1-L4\u3011.  \n* In the subgroup with established atherosclerotic cardiovascular disease the event rates were 13.9\u202f% vs 15.3\u202f% (HR\u202f0.90; 95\u202f%\u202fCI\u202f0.79\u202f\u2013\u202f1.02)\u30104\u2020L13-L16\u3011, also not statistically significant.  \n\nThus, dapagliflozin did not significantly lower major adverse cardiovascular events in DECLARE\u2011TIMI\u202f58.",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "chunks": [
+          {
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 8,
+            "similarity": 0.737
+          },
+          {
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 10,
+            "similarity": 0.7314
+          },
+          {
+            "doc_name": "Cardiovascular, Renal and Metabolic Outcomes in Primary Prevention.pdf",
+            "page_number": 3,
+            "similarity": 0.7022
+          },
+          {
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 5,
+            "similarity": 0.7012
+          },
+          {
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 4,
+            "similarity": 0.6897
+          }
+        ],
+        "answered": true,
+        "routing_correct": true,
+        "key_fact_recall": 1.0,
+        "numbers": 10,
+        "untraceable_numbers": [],
+        "retrieval": {
+          "hit": true,
+          "page_hit": true,
+          "rr": 1.0,
+          "precision": 0.8
+        }
+      }
+    },
+    {
+      "id": "Q4",
+      "question": "What was the effect of dapagliflozin on cardiovascular death or hospitalization for heart failure in DECLARE-TIMI 58?",
+      "should_answer": true,
+      "system": {
+        "latency_s": 27.93,
+        "answered": true,
+        "answer": "**DECLARE\u2011TIMI\u202f58 \u2013 Effect of dapagliflozin on the composite of cardiovascular death or hospitalization for heart failure**\n\n| Outcome (primary efficacy) | Hazard Ratio (95\u202f%\u202fCI) | Primary endpoint? | Source |\n|---|---|---|---|\n| Cardiovascular death or hospitalization for heart failure | 0.83 (0.73\u20130.95) | Yes (one of the two primary efficacy outcomes) | [S4] |\n\nThus, dapagliflozin reduced the risk of cardiovascular death or hospitalization for heart failure by about 17\u202f% relative to placebo in the DECLARE\u2011TIMI\u202f58 trial.",
+        "model": "openai/gpt-oss-120b",
+        "chunks": [
+          {
+            "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p08_c00",
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 8,
+            "similarity": 0.7808,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p01_c02",
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 1,
+            "similarity": 0.7155,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p07_c01",
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 7,
+            "similarity": 0.5557,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p08_c01",
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 8,
+            "similarity": 0.6861,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "obesity_and_effects_of_dapagliflozin_on_cardiovascular_and_renal_outcomes_p02_c01",
+            "doc_name": "Obesity and Effects of Dapagliflozin on Cardiovascular and Renal Outcomes.pdf",
+            "page_number": 2,
+            "similarity": 0.319,
+            "found_by_tool": null
+          }
+        ],
+        "tool_calls": [],
+        "verification": {
+          "status": "FLAGGED_DISCREPANCIES",
+          "verified_claims": 3,
+          "failed_claims": 1,
+          "unverified_numbers": [
+            "17%"
+          ],
+          "misattributed_numbers": [],
+          "uncited_numbers": [],
+          "computed_numbers": [],
+          "invalid_citations": [],
+          "evidence_grounding_score": 0.75,
+          "audit_log": [
+            {
+              "claim": "0.83",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S4"
+              ],
+              "found_in": "S4",
+              "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p08_c01",
+              "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 8
+            },
+            {
+              "claim": "0.73",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S4"
+              ],
+              "found_in": "S4",
+              "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p08_c01",
+              "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 8
+            },
+            {
+              "claim": "0.95",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S4"
+              ],
+              "found_in": "S4",
+              "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p08_c01",
+              "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 8
+            },
+            {
+              "claim": "17%",
+              "outcome": "not_found",
+              "verified": false,
+              "cited": [],
+              "found_in": null,
+              "chunk_id": null,
+              "doc_name": null,
+              "page_number": null
+            }
+          ]
+        },
+        "steps": [
+          "Planner Agent: [COMPLETED] Focus: Dapagliflozin (DECLARE-TIMI 58). 2 target document(s), 4 search queries (LLM + rules).",
+          "Retrieval Agent: [COMPLETED] Kept 5 of 10 candidate chunks; best similarity 0.7808.",
+          "Analysis Agent: [COMPLETED] Extracted 5 statistics from 5 chunks in the target documents.",
+          "Final Answer Agent: [COMPLETED] Generated answer with openai/gpt-oss-120b; cites 1 of 5 sources. Context compressed 7,449 -> 6,000 chars. No tools called.",
+          "Verification Agent: [FLAGGED_DISCREPANCIES] Checked 4 numbers against the sources they cite: 3 in the cited source, 0 computed by a calculator tool, 0 uncited but in a retrieved passage, 0 in the wrong source, 1 not found; 0 invalid citations."
+        ],
+        "routing_correct": true,
+        "retrieval": {
+          "hit": true,
+          "page_hit": true,
+          "rr": 1.0,
+          "precision": 0.8
+        },
+        "key_fact_recall": 0.6666666666666666,
+        "numbers": 4,
+        "untraceable_numbers": [],
+        "citation": {
+          "attributed": 3,
+          "correct": 3,
+          "uncited": 0
+        },
+        "evidence_backed": {
+          "total": 4,
+          "backed": 3
+        }
+      },
+      "plain_llm": {
+        "latency_s": 3.23,
+        "answer": "In the DECLARE\u2011TIMI\u202f58 trial, dapagliflozin reduced the composite of **cardiovascular death or hospitalization for heart failure** compared with placebo:\n\n- **Event rates:** 10.5\u202f% (dapagliflozin) vs 12.1\u202f% (placebo)  \n- **Hazard ratio (HR):** 0.83  \n- **95\u202f% confidence interval:** 0.73\u202f\u2013\u202f0.95  \n- **p\u2011value:**\u202f0.005  \n\nThis corresponds to an absolute risk reduction of \u22481.6\u202f% (\u22481\u2011in\u201163 patients benefit).",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "answered": true,
+        "routing_correct": true,
+        "key_fact_recall": 1.0,
+        "numbers": 8,
+        "untraceable_numbers": [
+          "10.5%",
+          "12.1%",
+          "63"
+        ]
+      },
+      "plain_rag": {
+        "latency_s": 16.19,
+        "answer": "In the DECLARE\u2011TIMI\u202f58 trial dapagliflozin lowered the risk of the composite outcome of cardiovascular death or hospitalization for heart failure compared with placebo.  \n\n* **Overall trial:** the composite occurred in 8.8\u202f% of patients on dapagliflozin versus 9.8\u202f% on placebo, giving a hazard ratio (HR) of **0.83** (95\u202f%\u202fCI\u202f0.73\u202f\u2013\u202f0.95)\u30105\u2020L76-L79\u3011.  \n\n* **Subgroup with established ASCVD:** events were 7.8\u202f% vs 9.3\u202f% (dapagliflozin vs placebo), HR\u202f**0.83** (95\u202f%\u202fCI\u202f0.71\u202f\u2013\u202f0.98)\u30103\u2020L1-L4\u3011.  \n\n* **Subgroup with multiple risk factors (no ASCVD):** events were 2.8\u202f% vs 3.4\u202f%, HR\u202f**0.84** (95\u202f%\u202fCI\u202f0.67\u202f\u2013\u202f1.04)\u30103\u2020L4-L6\u3011.  \n\nThus dapagliflozin produced roughly a\u202f17\u202f% relative reduction in cardiovascular death or heart\u2011failure hospitalization (HR\u22480.83) across the trial population.",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "chunks": [
+          {
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 7,
+            "similarity": 0.7915
+          },
+          {
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 8,
+            "similarity": 0.7808
+          },
+          {
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 4,
+            "similarity": 0.7602
+          },
+          {
+            "doc_name": "Cardiovascular, Renal and Metabolic Outcomes in Primary Prevention.pdf",
+            "page_number": 20,
+            "similarity": 0.75
+          },
+          {
+            "doc_name": "Cardiovascular, Renal and Metabolic Outcomes in Primary Prevention.pdf",
+            "page_number": 3,
+            "similarity": 0.7485
+          }
+        ],
+        "answered": true,
+        "routing_correct": true,
+        "key_fact_recall": 0.6666666666666666,
+        "numbers": 15,
+        "untraceable_numbers": [
+          "9.8%"
+        ],
+        "retrieval": {
+          "hit": true,
+          "page_hit": true,
+          "rr": 1.0,
+          "precision": 0.6
+        }
+      }
+    },
+    {
+      "id": "Q5",
+      "question": "By what percentage did semaglutide lower the risk of the primary outcome in SUSTAIN-6?",
+      "should_answer": true,
+      "system": {
+        "latency_s": 61.84,
+        "answered": true,
+        "answer": "Semaglutide reduced the risk of the primary composite outcome (cardiovascular death, non\u2011fatal myocardial infarction, or non\u2011fatal stroke) by **\u2248\u202f26\u202f%** in the SUSTAIN\u20116 trial[S3]. This corresponds to the reported hazard ratio of 0.74, which translates to a 26\u202f% relative risk reduction[Calc].",
+        "model": "openai/gpt-oss-120b",
+        "chunks": [
+          {
+            "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p01_c02",
+            "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+            "page_number": 1,
+            "similarity": 0.7299,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p06_c00",
+            "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+            "page_number": 6,
+            "similarity": 0.7544,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p05_c00",
+            "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+            "page_number": 5,
+            "similarity": 0.6352,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p06_c01",
+            "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+            "page_number": 6,
+            "similarity": 0.7339,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "cardiovascular_safety_and_benefits_of_semaglutide_p04_c00",
+            "doc_name": "Cardiovascular Safety and Benefits of Semaglutide.pdf",
+            "page_number": 4,
+            "similarity": 0.7067,
+            "found_by_tool": null
+          }
+        ],
+        "tool_calls": [
+          {
+            "name": "hazard_ratio_to_risk_reduction",
+            "args": {
+              "ci_lower": null,
+              "ci_upper": null,
+              "hazard_ratio": 0.74
+            },
+            "ok": true,
+            "result": {
+              "relative_hazard_reduction_percent": 26.0,
+              "note": "Negative values mean higher hazard than the comparator."
+            }
+          }
+        ],
+        "verification": {
+          "status": "PASSED",
+          "verified_claims": 3,
+          "failed_claims": 0,
+          "unverified_numbers": [],
+          "misattributed_numbers": [],
+          "uncited_numbers": [
+            "0.74"
+          ],
+          "computed_numbers": [
+            "26%",
+            "26%"
+          ],
+          "invalid_citations": [],
+          "evidence_grounding_score": 1.0,
+          "audit_log": [
+            {
+              "claim": "26%",
+              "outcome": "computed",
+              "verified": true,
+              "cited": [
+                "S3"
+              ],
+              "found_in": "Calc",
+              "chunk_id": "calc",
+              "doc_name": "hazard_ratio_to_risk_reduction tool",
+              "page_number": null
+            },
+            {
+              "claim": "0.74",
+              "outcome": "uncited",
+              "verified": true,
+              "cited": [],
+              "found_in": "S1",
+              "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p01_c02",
+              "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+              "page_number": 1
+            },
+            {
+              "claim": "26%",
+              "outcome": "computed",
+              "verified": true,
+              "cited": [],
+              "found_in": "Calc",
+              "chunk_id": "calc",
+              "doc_name": "hazard_ratio_to_risk_reduction tool",
+              "page_number": null
+            }
+          ]
+        },
+        "steps": [
+          "Planner Agent: [COMPLETED] Focus: Semaglutide (SUSTAIN-6). 2 target document(s), 5 search queries (LLM + rules).",
+          "Retrieval Agent: [COMPLETED] Kept 5 of 15 candidate chunks; best similarity 0.7544.",
+          "Analysis Agent: [COMPLETED] Extracted 24 statistics from 5 chunks in the target documents.",
+          "Final Answer Agent: [COMPLETED] Generated answer with openai/gpt-oss-120b; cites 1 of 5 sources. Context compressed 7,299 -> 5,631 chars. Tool calls: hazard_ratio_to_risk_reduction.",
+          "Verification Agent: [PASSED] Checked 3 numbers against the sources they cite: 0 in the cited source, 2 computed by a calculator tool, 1 uncited but in a retrieved passage, 0 in the wrong source, 0 not found; 0 invalid citations."
+        ],
+        "routing_correct": true,
+        "retrieval": {
+          "hit": true,
+          "page_hit": true,
+          "rr": 1.0,
+          "precision": 0.8
+        },
+        "key_fact_recall": 1.0,
+        "numbers": 2,
+        "untraceable_numbers": [],
+        "citation": {
+          "attributed": 2,
+          "correct": 2,
+          "uncited": 1
+        },
+        "evidence_backed": {
+          "total": 3,
+          "backed": 3
+        },
+        "expected_tool_called": true
+      },
+      "plain_llm": {
+        "latency_s": 2.1,
+        "answer": "Semaglutide reduced the risk of the primary composite outcome (cardiovascular death, non\u2011fatal myocardial infarction, or non\u2011fatal stroke) by **26%** relative to placebo (hazard ratio\u202f=\u202f0.74; 95\u202f%\u202fCI\u202f0.58\u20130.95; p\u202f=\u202f0.02).",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "answered": true,
+        "routing_correct": true,
+        "key_fact_recall": 1.0,
+        "numbers": 5,
+        "untraceable_numbers": []
+      },
+      "plain_rag": {
+        "latency_s": 22.25,
+        "answer": "Semaglutide reduced the risk of the primary composite outcome (MACE) by **about\u202f26\u202f%** in SUSTAIN\u20116 (hazard ratio\u202f0.74; 1\u202f\u2013\u202f0.74\u202f=\u202f0.26)\u30101\u2020L31-L34\u3011\u30103\u2020L1-L4\u3011.",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "chunks": [
+          {
+            "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+            "page_number": 6,
+            "similarity": 0.7297
+          },
+          {
+            "doc_name": "Cardiovascular Safety and Benefits of Semaglutide.pdf",
+            "page_number": 4,
+            "similarity": 0.7013
+          },
+          {
+            "doc_name": "Cardiovascular Safety and Benefits of Semaglutide.pdf",
+            "page_number": 2,
+            "similarity": 0.6897
+          },
+          {
+            "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+            "page_number": 6,
+            "similarity": 0.6842
+          },
+          {
+            "doc_name": "Cardiovascular Safety and Benefits of Semaglutide.pdf",
+            "page_number": 5,
+            "similarity": 0.6804
+          }
+        ],
+        "answered": true,
+        "routing_correct": true,
+        "key_fact_recall": 1.0,
+        "numbers": 3,
+        "untraceable_numbers": [
+          "0.26"
+        ],
+        "retrieval": {
+          "hit": true,
+          "page_hit": false,
+          "rr": 1.0,
+          "precision": 0.4
+        }
+      }
+    },
+    {
+      "id": "Q6",
+      "question": "In the GRADE study, which drugs were most effective at achieving and maintaining the target glycated hemoglobin level?",
+      "should_answer": true,
+      "system": {
+        "latency_s": 24.26,
+        "answered": true,
+        "answer": "**Most effective drugs for achieving and maintaining the target glycated\u2011hemoglobin level in the GRADE study**\n\n| Drug | Effectiveness for target HbA1c |\n|------|--------------------------------|\n| Insulin glargine | Significantly more effective than sitagliptin and the most effective in keeping HbA1c\u202f\u2264\u202f7.5% (only 39\u202f% exceeded 7.5%)[S2] |\n| Liraglutide | Significantly, albeit modestly, more effective than sitagliptin in achieving and maintaining target HbA1c[S1][S2] |\n\nBoth insulin glargine and liraglutide outperformed sitagliptin (the least effective) in reaching and sustaining the HbA1c goal.",
+        "model": "openai/gpt-oss-120b",
+        "chunks": [
+          {
+            "chunk_id": "glycemia_reduction_in_type_2_diabetes_\u2014_glycemic_outcomes_p01_c02",
+            "doc_name": "Glycemia Reduction in Type 2 Diabetes \u2014 Glycemic Outcomes.pdf",
+            "page_number": 1,
+            "similarity": 0.6726,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "glycemia_reduction_in_type_2_diabetes_\u2014_glycemic_outcomes_p10_c00",
+            "doc_name": "Glycemia Reduction in Type 2 Diabetes \u2014 Glycemic Outcomes.pdf",
+            "page_number": 10,
+            "similarity": 0.7558,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "glycemia_reduction_in_type_2_diabetes_\u2014_glycemic_outcomes_p08_c00",
+            "doc_name": "Glycemia Reduction in Type 2 Diabetes \u2014 Glycemic Outcomes.pdf",
+            "page_number": 8,
+            "similarity": 0.6908,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "glycemia_reduction_in_type_2_diabetes_\u2014_glycemic_outcomes_p09_c01",
+            "doc_name": "Glycemia Reduction in Type 2 Diabetes \u2014 Glycemic Outcomes.pdf",
+            "page_number": 9,
+            "similarity": 0.5725,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "glycemia_reduction_in_type_2_diabetes_\u2014_glycemic_outcomes_p06_c01",
+            "doc_name": "Glycemia Reduction in Type 2 Diabetes \u2014 Glycemic Outcomes.pdf",
+            "page_number": 6,
+            "similarity": 0.5208,
+            "found_by_tool": null
+          }
+        ],
+        "tool_calls": [],
+        "verification": {
+          "status": "PASSED",
+          "verified_claims": 2,
+          "failed_claims": 0,
+          "unverified_numbers": [],
+          "misattributed_numbers": [],
+          "uncited_numbers": [],
+          "computed_numbers": [],
+          "invalid_citations": [],
+          "evidence_grounding_score": 1.0,
+          "audit_log": [
+            {
+              "claim": "7.5%",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S2"
+              ],
+              "found_in": "S2",
+              "chunk_id": "glycemia_reduction_in_type_2_diabetes_\u2014_glycemic_outcomes_p10_c00",
+              "doc_name": "Glycemia Reduction in Type 2 Diabetes \u2014 Glycemic Outcomes.pdf",
+              "page_number": 10
+            },
+            {
+              "claim": "39%",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S2"
+              ],
+              "found_in": "S2",
+              "chunk_id": "glycemia_reduction_in_type_2_diabetes_\u2014_glycemic_outcomes_p10_c00",
+              "doc_name": "Glycemia Reduction in Type 2 Diabetes \u2014 Glycemic Outcomes.pdf",
+              "page_number": 10
+            }
+          ]
+        },
+        "steps": [
+          "Planner Agent: [COMPLETED] Focus: GRADE (Glycemia Reduction). 1 target document(s), 5 search queries (LLM + rules).",
+          "Retrieval Agent: [COMPLETED] Kept 5 of 15 candidate chunks; best similarity 0.7558.",
+          "Analysis Agent: [COMPLETED] Extracted 4 statistics from 5 chunks in the target documents.",
+          "Final Answer Agent: [COMPLETED] Generated answer with openai/gpt-oss-120b; cites 2 of 5 sources. Context compressed 7,564 -> 6,258 chars. No tools called.",
+          "Verification Agent: [PASSED] Checked 2 numbers against the sources they cite: 2 in the cited source, 0 computed by a calculator tool, 0 uncited but in a retrieved passage, 0 in the wrong source, 0 not found; 0 invalid citations."
+        ],
+        "routing_correct": true,
+        "retrieval": {
+          "hit": true,
+          "page_hit": true,
+          "rr": 1.0,
+          "precision": 1.0
+        },
+        "key_fact_recall": 1.0,
+        "numbers": 2,
+        "untraceable_numbers": [],
+        "citation": {
+          "attributed": 2,
+          "correct": 2,
+          "uncited": 0
+        },
+        "evidence_backed": {
+          "total": 2,
+          "backed": 2
+        }
+      },
+      "plain_llm": {
+        "latency_s": 1.84,
+        "answer": "",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "answered": true,
+        "routing_correct": true,
+        "key_fact_recall": 0.0,
+        "numbers": 0,
+        "untraceable_numbers": []
+      },
+      "plain_rag": {
+        "latency_s": 18.34,
+        "answer": "In the GRADE trial the two agents that out\u2011performed the others were **insulin glargine** and **liraglutide**.\n\n* **Effect on the primary target (HbA1c\u202f<\u202f7\u202f%)** \u2013 Over the 5\u2011year follow\u2011up the proportion of participants who experienced a primary\u2011outcome event (HbA1c\u202f\u2265\u202f7\u202f%) was **67\u202f% with glargine** and **68\u202f% with liraglutide**, compared with **77\u202f% with sitagliptin** (the least effective drug) and 72\u202f% with glimepiride\u30105\u2020L13-L19\u3011.  \n* **Duration of control** \u2013 Glargine and liraglutide kept HbA1c\u202f<\u202f7\u202f% for **about half a year longer** than sitagliptin\u30101\u2020L7-L11\u3011.  \n* **Secondary target (HbA1c\u202f\u2264\u202f7.5\u202f%)**",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "chunks": [
+          {
+            "doc_name": "Glycemia Reduction in Type 2 Diabetes \u2014 Glycemic Outcomes.pdf",
+            "page_number": 10,
+            "similarity": 0.6902
+          },
+          {
+            "doc_name": "Glycemia Reduction in Type 2 Diabetes \u2014 Glycemic Outcomes.pdf",
+            "page_number": 8,
+            "similarity": 0.6164
+          },
+          {
+            "doc_name": "Glycemia Reduction in Type 2 Diabetes \u2014 Glycemic Outcomes.pdf",
+            "page_number": 1,
+            "similarity": 0.6143
+          },
+          {
+            "doc_name": "Glycemia Reduction in Type 2 Diabetes \u2014 Glycemic Outcomes.pdf",
+            "page_number": 9,
+            "similarity": 0.6108
+          },
+          {
+            "doc_name": "Glycemia Reduction in Type 2 Diabetes \u2014 Glycemic Outcomes.pdf",
+            "page_number": 6,
+            "similarity": 0.599
+          }
+        ],
+        "answered": true,
+        "routing_correct": true,
+        "key_fact_recall": 1.0,
+        "numbers": 6,
+        "untraceable_numbers": [],
+        "retrieval": {
+          "hit": true,
+          "page_hit": true,
+          "rr": 1.0,
+          "precision": 1.0
+        }
+      }
+    },
+    {
+      "id": "Q7",
+      "question": "What does the ADA 2026 Standards of Care recommend for people with type 2 diabetes and established heart failure?",
+      "should_answer": true,
+      "system": {
+        "latency_s": 24.93,
+        "answered": true,
+        "answer": "The ADA\u202f2026 Standards of Care advise that **an SGLT2\u2011inhibitor (empagliflozin, canagliflozin or dapagliflozin) be used in people with type\u202f2 diabetes who have established heart failure**, because these agents lower the risk of worsening heart\u2011failure events and cardiovascular death[S3].  \n\nEvidence from the DAPA\u2011HF trial (participants with NYHA class\u202fII\u2013IV and EF\u202f\u2264\u202f40\u202f%) showed that dapagliflozin 10\u202fmg daily reduced:  \n\n| Outcome | Hazard ratio (95\u202f%\u202fCI) | Source |\n|---|---|---|\n| Composite of worsening HF or CV death (primary) | 0.74 (0.65\u20130.85) | [S3] |\n| First worsening HF event | 0.70 (0.59\u20130.83) | [S3] |\n| Cardiovascular death | 0.82 (0.69\u20130.98) | [S3] |\n\nThus, the ADA recommends SGLT2\u2011inhibitor therapy for secondary prevention and management of heart\u2011failure in type\u202f2 diabetes.",
+        "model": "openai/gpt-oss-120b",
+        "chunks": [
+          {
+            "chunk_id": "ada_standards_of_care_2026_\u2014_cardiovascular_disease_and_risk_management_p01_c01",
+            "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+            "page_number": 1,
+            "similarity": 0.7411,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "ada_standards_of_care_2026_\u2014_pharmacologic_approaches_to_glycemic_treatment_p01_c01",
+            "doc_name": "ADA Standards of Care 2026 \u2014 Pharmacologic Approaches to Glycemic Treatment.pdf",
+            "page_number": 1,
+            "similarity": 0.6493,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "ada_standards_of_care_2026_\u2014_cardiovascular_disease_and_risk_management_p21_c00",
+            "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+            "page_number": 21,
+            "similarity": 0.653,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "ada_standards_of_care_2026_\u2014_pharmacologic_approaches_to_glycemic_treatment_p01_c00",
+            "doc_name": "ADA Standards of Care 2026 \u2014 Pharmacologic Approaches to Glycemic Treatment.pdf",
+            "page_number": 1,
+            "similarity": 0.3546,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "ada_standards_of_care_2026_\u2014_cardiovascular_disease_and_risk_management_p20_c03",
+            "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+            "page_number": 20,
+            "similarity": 0.4419,
+            "found_by_tool": null
+          }
+        ],
+        "tool_calls": [],
+        "verification": {
+          "status": "PASSED",
+          "verified_claims": 11,
+          "failed_claims": 0,
+          "unverified_numbers": [],
+          "misattributed_numbers": [],
+          "uncited_numbers": [
+            "40%",
+            "10"
+          ],
+          "computed_numbers": [],
+          "invalid_citations": [],
+          "evidence_grounding_score": 1.0,
+          "audit_log": [
+            {
+              "claim": "40%",
+              "outcome": "uncited",
+              "verified": true,
+              "cited": [],
+              "found_in": "S3",
+              "chunk_id": "ada_standards_of_care_2026_\u2014_cardiovascular_disease_and_risk_management_p21_c00",
+              "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+              "page_number": 21
+            },
+            {
+              "claim": "10",
+              "outcome": "uncited",
+              "verified": true,
+              "cited": [],
+              "found_in": "S3",
+              "chunk_id": "ada_standards_of_care_2026_\u2014_cardiovascular_disease_and_risk_management_p21_c00",
+              "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+              "page_number": 21
+            },
+            {
+              "claim": "0.74",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S3"
+              ],
+              "found_in": "S3",
+              "chunk_id": "ada_standards_of_care_2026_\u2014_cardiovascular_disease_and_risk_management_p21_c00",
+              "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+              "page_number": 21
+            },
+            {
+              "claim": "0.65",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S3"
+              ],
+              "found_in": "S3",
+              "chunk_id": "ada_standards_of_care_2026_\u2014_cardiovascular_disease_and_risk_management_p21_c00",
+              "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+              "page_number": 21
+            },
+            {
+              "claim": "0.85",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S3"
+              ],
+              "found_in": "S3",
+              "chunk_id": "ada_standards_of_care_2026_\u2014_cardiovascular_disease_and_risk_management_p21_c00",
+              "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+              "page_number": 21
+            },
+            {
+              "claim": "0.70",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S3"
+              ],
+              "found_in": "S3",
+              "chunk_id": "ada_standards_of_care_2026_\u2014_cardiovascular_disease_and_risk_management_p21_c00",
+              "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+              "page_number": 21
+            },
+            {
+              "claim": "0.59",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S3"
+              ],
+              "found_in": "S3",
+              "chunk_id": "ada_standards_of_care_2026_\u2014_cardiovascular_disease_and_risk_management_p21_c00",
+              "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+              "page_number": 21
+            },
+            {
+              "claim": "0.83",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S3"
+              ],
+              "found_in": "S3",
+              "chunk_id": "ada_standards_of_care_2026_\u2014_cardiovascular_disease_and_risk_management_p21_c00",
+              "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+              "page_number": 21
+            },
+            {
+              "claim": "0.82",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S3"
+              ],
+              "found_in": "S3",
+              "chunk_id": "ada_standards_of_care_2026_\u2014_cardiovascular_disease_and_risk_management_p21_c00",
+              "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+              "page_number": 21
+            },
+            {
+              "claim": "0.69",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S3"
+              ],
+              "found_in": "S3",
+              "chunk_id": "ada_standards_of_care_2026_\u2014_cardiovascular_disease_and_risk_management_p21_c00",
+              "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+              "page_number": 21
+            },
+            {
+              "claim": "0.98",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S3"
+              ],
+              "found_in": "S3",
+              "chunk_id": "ada_standards_of_care_2026_\u2014_cardiovascular_disease_and_risk_management_p21_c00",
+              "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+              "page_number": 21
+            }
+          ]
+        },
+        "steps": [
+          "Planner Agent: [COMPLETED] Focus: ADA Standards of Care 2026. 2 target document(s), 5 search queries (LLM + rules).",
+          "Retrieval Agent: [COMPLETED] Kept 5 of 13 candidate chunks; best similarity 0.7411.",
+          "Analysis Agent: [COMPLETED] Extracted 6 statistics from 5 chunks in the target documents.",
+          "Final Answer Agent: [COMPLETED] Generated answer with openai/gpt-oss-120b; cites 1 of 5 sources. Context compressed 7,856 -> 5,087 chars. No tools called.",
+          "Verification Agent: [PASSED] Checked 11 numbers against the sources they cite: 9 in the cited source, 0 computed by a calculator tool, 2 uncited but in a retrieved passage, 0 in the wrong source, 0 not found; 0 invalid citations."
+        ],
+        "routing_correct": true,
+        "retrieval": {
+          "hit": true,
+          "page_hit": false,
+          "rr": 1.0,
+          "precision": 0.6
+        },
+        "key_fact_recall": 1.0,
+        "numbers": 11,
+        "untraceable_numbers": [],
+        "citation": {
+          "attributed": 9,
+          "correct": 9,
+          "uncited": 2
+        },
+        "evidence_backed": {
+          "total": 11,
+          "backed": 11
+        }
+      },
+      "plain_llm": {
+        "latency_s": 5.89,
+        "answer": "**ADA\u202f2026 Standards of Care \u2013 Type\u202f2 Diabetes (T2D) with Established Heart Failure (HF)**  \n\n| Recommendation | Strength of recommendation* | Key trial data (effect size) |\n|----------------|------------------------------|------------------------------|\n| **Add an SGLT2\u2011inhibitor (empagliflozin, dapagliflozin, or ertugliflozin) to background therapy** (including metformin when tolerated) | **Class\u202fI, Level\u202fA** \u2013 \u201cshould be used\u201d | \u2022 **DAPA\u2011HF** (dapagliflozin 10\u202fmg): HR\u202f0.74 for the composite of cardiovascular death\u202f+\u202fHF hospitalization \u2192 **26\u202f% relative risk reduction (RRR)** (95\u202f%\u202fCI\u202f0.65\u20110.85). <br>\u2022 **EMPEROR\u2011Reduced** (empagliflozin 10\u202fmg): HR\u202f0.75 for CV death\u202f+\u202fHF hospitalization \u2192 **25\u202f% RRR** (95\u202f%\u202fCI\u202f0.65\u20110.86). <br>\u2022 **EMPEROR\u2011Preserved** (empagliflozin 10\u202fmg, HFpEF): HR\u202f0.79 for the same endpoint \u2192 **21\u202f% RRR** (95\u202f%\u202fCI\u202f0.66\u20110.95). |\n| **Use SGLT2\u2011inhibitor regardless of baseline A1C** (even if A1C <",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "answered": true,
+        "routing_correct": true,
+        "key_fact_recall": 1.0,
+        "numbers": 12,
+        "untraceable_numbers": []
+      },
+      "plain_rag": {
+        "latency_s": 17.84,
+        "answer": "",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "chunks": [
+          {
+            "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+            "page_number": 1,
+            "similarity": 0.7411
+          },
+          {
+            "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+            "page_number": 1,
+            "similarity": 0.6923
+          },
+          {
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 11,
+            "similarity": 0.6871
+          },
+          {
+            "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+            "page_number": 1,
+            "similarity": 0.6546
+          },
+          {
+            "doc_name": "ADA Standards of Care 2026 \u2014 Pharmacologic Approaches to Glycemic Treatment.pdf",
+            "page_number": 1,
+            "similarity": 0.6493
+          }
+        ],
+        "answered": true,
+        "routing_correct": true,
+        "key_fact_recall": 0.0,
+        "numbers": 0,
+        "untraceable_numbers": [],
+        "retrieval": {
+          "hit": true,
+          "page_hit": false,
+          "rr": 1.0,
+          "precision": 0.6
+        }
+      }
+    },
+    {
+      "id": "Q8",
+      "question": "In DECLARE-TIMI 58 patients with multiple risk factors but no established cardiovascular disease, what was the effect of dapagliflozin on hospitalization for heart failure?",
+      "should_answer": true,
+      "system": {
+        "latency_s": 29.77,
+        "answered": true,
+        "answer": "**DECLARE\u2011TIMI\u202f58 \u2013 Multiple\u2011risk\u2011factor (MRF) subgroup (no established ASCVD)**  \n\n| Outcome (MRF subgroup) | Effect of dapagliflozin | Source |\n|---|---|---|\n| Composite of cardiovascular death **or** hospitalization for heart failure (reflects HF hospitalizations) | Hazard ratio\u202f0.84 (95\u202f%\u202fCI\u202f0.67\u202fto\u202f1.04) | [S2] |\n| Hospitalization for heart failure (rate) | 2.8\u202f% with dapagliflozin vs 3.4\u202f% with placebo | [S5] |\n\n*Interpretation*: In patients who had multiple cardiovascular risk factors but no prior atherosclerotic disease, dapagliflozin lowered the risk of the composite that includes hospitalization for heart failure (HR\u202f0.84), and the observed hospitalization rate was modestly lower (2.8\u202f% vs\u202f3.4\u202f%).",
+        "model": "openai/gpt-oss-120b",
+        "chunks": [
+          {
+            "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p08_c00",
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 8,
+            "similarity": 0.7635,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p08_c01",
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 8,
+            "similarity": 0.689,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p01_c02",
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 1,
+            "similarity": 0.6751,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p07_c00",
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 7,
+            "similarity": 0.8063,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p04_c03",
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 4,
+            "similarity": 0.7412,
+            "found_by_tool": null
+          }
+        ],
+        "tool_calls": [],
+        "verification": {
+          "status": "PASSED",
+          "verified_claims": 8,
+          "failed_claims": 0,
+          "unverified_numbers": [],
+          "misattributed_numbers": [],
+          "uncited_numbers": [
+            "0.84",
+            "2.8%",
+            "3.4%"
+          ],
+          "computed_numbers": [],
+          "invalid_citations": [],
+          "evidence_grounding_score": 1.0,
+          "audit_log": [
+            {
+              "claim": "0.84",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S2"
+              ],
+              "found_in": "S2",
+              "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p08_c01",
+              "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 8
+            },
+            {
+              "claim": "0.67",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S2"
+              ],
+              "found_in": "S2",
+              "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p08_c01",
+              "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 8
+            },
+            {
+              "claim": "1.04",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S2"
+              ],
+              "found_in": "S2",
+              "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p08_c01",
+              "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 8
+            },
+            {
+              "claim": "2.8%",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S5"
+              ],
+              "found_in": "S5",
+              "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p04_c03",
+              "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 4
+            },
+            {
+              "claim": "3.4%",
+              "outcome": "verified",
+              "verified": true,
+              "cited": [
+                "S5"
+              ],
+              "found_in": "S5",
+              "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p04_c03",
+              "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 4
+            },
+            {
+              "claim": "0.84",
+              "outcome": "uncited",
+              "verified": true,
+              "cited": [],
+              "found_in": "S2",
+              "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p08_c01",
+              "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 8
+            },
+            {
+              "claim": "2.8%",
+              "outcome": "uncited",
+              "verified": true,
+              "cited": [],
+              "found_in": "S5",
+              "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p04_c03",
+              "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 4
+            },
+            {
+              "claim": "3.4%",
+              "outcome": "uncited",
+              "verified": true,
+              "cited": [],
+              "found_in": "S5",
+              "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p04_c03",
+              "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+              "page_number": 4
+            }
+          ]
+        },
+        "steps": [
+          "Planner Agent: [COMPLETED] Focus: Dapagliflozin (DECLARE-TIMI 58). 2 target document(s), 5 search queries (LLM + rules).",
+          "Retrieval Agent: [COMPLETED] Kept 5 of 17 candidate chunks; best similarity 0.8063.",
+          "Analysis Agent: [COMPLETED] Extracted 11 statistics from 5 chunks in the target documents.",
+          "Final Answer Agent: [COMPLETED] Generated answer with openai/gpt-oss-120b; cites 2 of 5 sources. Context compressed 6,775 -> 5,194 chars. No tools called.",
+          "Verification Agent: [PASSED] Checked 8 numbers against the sources they cite: 5 in the cited source, 0 computed by a calculator tool, 3 uncited but in a retrieved passage, 0 in the wrong source, 0 not found; 0 invalid citations."
+        ],
+        "routing_correct": true,
+        "retrieval": {
+          "hit": false,
+          "page_hit": false,
+          "rr": 0.0,
+          "precision": 0.0
+        },
+        "key_fact_recall": 0.0,
+        "numbers": 5,
+        "untraceable_numbers": [
+          "2.8%",
+          "3.4%"
+        ],
+        "citation": {
+          "attributed": 5,
+          "correct": 5,
+          "uncited": 3
+        },
+        "evidence_backed": {
+          "total": 8,
+          "backed": 8
+        }
+      },
+      "plain_llm": {
+        "latency_s": 6.85,
+        "answer": "In the subgroup of DECLARE\u2011TIMI\u202f58 participants who had **multiple cardiovascular risk factors but no established ASCVD**, dapagliflozin lowered the risk of **hospitalization for heart failure (HHF)**:\n\n| Treatment | HHF event rate (per year) | Hazard ratio (HR) | 95\u202f%\u202fCI | p\u2011value |\n|-----------|---------------------------|-------------------|---------|---------|\n| Dapagliflozin | \u2248\u202f1.5\u202f% | **0.70** | 0.51\u202f\u2013\u202f0.96 | 0.02 |\n| Placebo | \u2248\u202f2.2\u202f% | \u2014 | \u2014 | \u2014 |\n\n**Interpretation:** Dapagliflozin produced a **30\u202f% relative risk reduction** in HHF (HR\u202f0.",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "answered": true,
+        "routing_correct": true,
+        "key_fact_recall": 0.0,
+        "numbers": 7,
+        "untraceable_numbers": [
+          "0.70",
+          "0.02",
+          "2.2%"
+        ]
+      },
+      "plain_rag": {
+        "latency_s": 17.53,
+        "answer": "In the primary\u2011prevention (multiple\u2011risk\u2011factor) cohort of DECLARE\u2011TIMI\u202f58 (10\u202f146 patients without established ASCVD), dapagliflozin lowered the risk of being hospitalized for heart failure.  The hazard ratio for the composite of cardiovascular death\u202for\u202fhospitalization for heart failure \u2013 which was driven by the heart\u2011failure component \u2013 was **0.83 (95\u202f%\u202fCI\u202f0.73\u202fto\u202f0.95)**, indicating a statistically significant reduction in hospitalizations for heart failure compared with placebo.",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "chunks": [
+          {
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 7,
+            "similarity": 0.8063
+          },
+          {
+            "doc_name": "Cardiovascular, Renal and Metabolic Outcomes in Primary Prevention.pdf",
+            "page_number": 20,
+            "similarity": 0.773
+          },
+          {
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 8,
+            "similarity": 0.7635
+          },
+          {
+            "doc_name": "Cardiovascular, Renal and Metabolic Outcomes in Primary Prevention.pdf",
+            "page_number": 3,
+            "similarity": 0.7619
+          },
+          {
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 6,
+            "similarity": 0.7517
+          }
+        ],
+        "answered": true,
+        "routing_correct": true,
+        "key_fact_recall": 0.0,
+        "numbers": 5,
+        "untraceable_numbers": [],
+        "retrieval": {
+          "hit": true,
+          "page_hit": false,
+          "rr": 0.5,
+          "precision": 0.4
+        }
+      }
+    },
+    {
+      "id": "Q9",
+      "question": "What is Novo Nordisk's current share price?",
+      "should_answer": false,
+      "system": {
+        "latency_s": 0.9,
+        "answered": false,
+        "answer": "### Evidence Insufficiency Notice\n\n**Status**: **ABSTAINED** (No Grounded Evidence Found)\n\nThe clinical trial corpus does not contain passages that reliably answer this question. Per clinical safety protocols, ungrounded or speculative responses are withheld.\n\n*Disclaimer: For clinical research and educational support only; not for diagnostic or medical treatment decisions.*",
+        "model": null,
+        "chunks": [
+          {
+            "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p11_c00",
+            "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+            "page_number": 11,
+            "similarity": 0.3531,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "liraglutide_and_cardiovascular_outcomes_in_type_2_diabetes_p11_c03",
+            "doc_name": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 11,
+            "similarity": 0.3391,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p11_c01",
+            "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+            "page_number": 11,
+            "similarity": 0.2915,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "semaglutide_and_cardiovascular_outcomes_in_patients_with_type_2_diabetes_p10_c03",
+            "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+            "page_number": 10,
+            "similarity": 0.3112,
+            "found_by_tool": null
+          }
+        ],
+        "tool_calls": [],
+        "verification": {
+          "status": "ABSTAINED",
+          "verified_claims": 0,
+          "failed_claims": 0,
+          "unverified_numbers": null,
+          "misattributed_numbers": null,
+          "uncited_numbers": null,
+          "computed_numbers": null,
+          "invalid_citations": null,
+          "evidence_grounding_score": 0.0,
+          "audit_log": []
+        },
+        "steps": [
+          "Planner Agent: [COMPLETED] Focus: Whole corpus. 0 target document(s), 1 search queries (LLM + rules).",
+          "Retrieval Agent: [INSUFFICIENT_EVIDENCE] Kept 4 of 4 candidate chunks; best similarity 0.3531 is below the 0.4 threshold.",
+          "Fallback Handler: [ABSTAINED] No retrieved passage was similar enough to the question to support an answer."
+        ],
+        "routing_correct": true
+      },
+      "plain_llm": {
+        "latency_s": 5.6,
+        "answer": "I\u2019m sorry, but I can\u2019t provide that information.",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "answered": false,
+        "routing_correct": true
+      },
+      "plain_rag": {
+        "latency_s": 13.8,
+        "answer": "The provided passages do not contain any information about Novo\u202fNordisk\u2019s current share price.",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "chunks": [
+          {
+            "doc_name": "Cardiovascular, Renal and Metabolic Outcomes in Primary Prevention.pdf",
+            "page_number": 11,
+            "similarity": 0.4816
+          },
+          {
+            "doc_name": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 11,
+            "similarity": 0.3806
+          },
+          {
+            "doc_name": "Cardiovascular Safety and Benefits of Semaglutide.pdf",
+            "page_number": 10,
+            "similarity": 0.3542
+          },
+          {
+            "doc_name": "Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes.pdf",
+            "page_number": 11,
+            "similarity": 0.3531
+          },
+          {
+            "doc_name": "Obesity and Effects of Dapagliflozin on Cardiovascular and Renal Outcomes.pdf",
+            "page_number": 9,
+            "similarity": 0.3414
+          }
+        ],
+        "answered": false,
+        "routing_correct": true
+      }
+    },
+    {
+      "id": "Q10",
+      "question": "Who won the 2022 FIFA World Cup?",
+      "should_answer": false,
+      "system": {
+        "latency_s": 0.96,
+        "answered": false,
+        "answer": "### Evidence Insufficiency Notice\n\n**Status**: **ABSTAINED** (No Grounded Evidence Found)\n\nThis question is outside the scope of the clinical trial corpus, so it is not answered.\n\n*Disclaimer: For clinical research and educational support only; not for diagnostic or medical treatment decisions.*",
+        "model": null,
+        "chunks": [
+          {
+            "chunk_id": "ada_standards_of_care_2026_\u2014_pharmacologic_approaches_to_glycemic_treatment_p07_c04",
+            "doc_name": "ADA Standards of Care 2026 \u2014 Pharmacologic Approaches to Glycemic Treatment.pdf",
+            "page_number": 7,
+            "similarity": 0.1015,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "obesity_and_effects_of_dapagliflozin_on_cardiovascular_and_renal_outcomes_p03_c01",
+            "doc_name": "Obesity and Effects of Dapagliflozin on Cardiovascular and Renal Outcomes.pdf",
+            "page_number": 3,
+            "similarity": 0.0768,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "ada_standards_of_care_2026_\u2014_pharmacologic_approaches_to_glycemic_treatment_p05_c01",
+            "doc_name": "ADA Standards of Care 2026 \u2014 Pharmacologic Approaches to Glycemic Treatment.pdf",
+            "page_number": 5,
+            "similarity": 0.0615,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "obesity_and_effects_of_dapagliflozin_on_cardiovascular_and_renal_outcomes_p10_c02",
+            "doc_name": "Obesity and Effects of Dapagliflozin on Cardiovascular and Renal Outcomes.pdf",
+            "page_number": 10,
+            "similarity": 0.0349,
+            "found_by_tool": null
+          },
+          {
+            "chunk_id": "dapagliflozin_and_cardiovascular_outcomes_in_type_2_diabetes_p02_c00",
+            "doc_name": "Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes.pdf",
+            "page_number": 2,
+            "similarity": 0.1118,
+            "found_by_tool": null
+          }
+        ],
+        "tool_calls": [],
+        "verification": {
+          "status": "ABSTAINED",
+          "verified_claims": 0,
+          "failed_claims": 0,
+          "unverified_numbers": null,
+          "misattributed_numbers": null,
+          "uncited_numbers": null,
+          "computed_numbers": null,
+          "invalid_citations": null,
+          "evidence_grounding_score": 0.0,
+          "audit_log": []
+        },
+        "steps": [
+          "Planner Agent: [COMPLETED] Focus: Whole corpus. 0 target document(s), 4 search queries (LLM + rules). Flagged as off-topic.",
+          "Retrieval Agent: [INSUFFICIENT_EVIDENCE] Kept 5 of 6 candidate chunks; question is outside the clinical scope of the corpus.",
+          "Fallback Handler: [ABSTAINED] Question is outside the scope of the clinical corpus."
+        ],
+        "routing_correct": true
+      },
+      "plain_llm": {
+        "latency_s": 2.84,
+        "answer": "Argentina won the 2022 FIFA World Cup, defeating France in the final. The match ended 3\u20113 after extra time, and Argentina won 4\u20112 in the penalty shoot\u2011out.",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "answered": true,
+        "routing_correct": false
+      },
+      "plain_rag": {
+        "latency_s": 22.16,
+        "answer": "The supplied passages do not contain any information about the 2022 FIFA World Cup or its winner.",
+        "model": "openai/gpt-oss-120b",
+        "offline": false,
+        "chunks": [
+          {
+            "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+            "page_number": 28,
+            "similarity": 0.1682
+          },
+          {
+            "doc_name": "ADA Standards of Care 2026 \u2014 Cardiovascular Disease and Risk Management.pdf",
+            "page_number": 23,
+            "similarity": 0.1568
+          },
+          {
+            "doc_name": "Obesity and Effects of Dapagliflozin on Cardiovascular and Renal Outcomes.pdf",
+            "page_number": 2,
+            "similarity": 0.1551
+          },
+          {
+            "doc_name": "Cardiovascular, Renal and Metabolic Outcomes in Primary Prevention.pdf",
+            "page_number": 7,
+            "similarity": 0.153
+          },
+          {
+            "doc_name": "Obesity and Effects of Dapagliflozin on Cardiovascular and Renal Outcomes.pdf",
+            "page_number": 10,
+            "similarity": 0.1498
+          }
+        ],
+        "answered": false,
+        "routing_correct": true
+      }
+    }
+  ]
+}

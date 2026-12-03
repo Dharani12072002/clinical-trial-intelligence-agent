@@ -1,11 +1,14 @@
 """
 Clinical Trial Intelligence Platform - Core LLM Client
-Provides unified access to the Groq LLM API. When Groq is unavailable it falls
-back to an extractive synthesizer that only restates statistics and sentences
-found in the retrieved chunks; it carries no built-in clinical knowledge.
+Provides access to Google Gemini (Google AI Studio) through LangChain's ChatGoogleGenerativeAI,
+with a configured fallback model. When no model is available it falls back to an extractive
+synthesizer that only restates statistics and sentences found in the retrieved chunks; it
+carries no built-in clinical knowledge.
 """
 
 import os
+import re
+import warnings
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel
 
@@ -14,6 +17,15 @@ from backend.app.core.evidence import best_sentences, extract_statistics
 from backend.app.core.logging import get_logger
 
 logger = get_logger("llm_client")
+# Gemini 3 models use fixed sampling defaults and warn on every call that temperature is ignored.
+warnings.filterwarnings("ignore", message=".*uses fixed sampling defaults.*")
+
+_AUTH_ERROR = re.compile(r"API_KEY_INVALID|API key not valid|PERMISSION_DENIED|UNAUTHENTICATED|40[13]")
+
+
+def is_auth_error(e: Exception) -> bool:
+    """A rejected or unauthorised key fails for every model and every later call."""
+    return bool(_AUTH_ERROR.search(str(e)))
 
 
 class ClinicalLLMResponse(BaseModel):
@@ -27,27 +39,42 @@ class ClinicalLLMResponse(BaseModel):
 
 
 class ClinicalLLMClient:
-    """LLM client with Groq API integration and an extractive, source-only fallback."""
+    """LLM client for Google Gemini with a fallback model and an extractive, source-only fallback."""
 
     def __init__(self):
-        self.api_key = settings.GROQ_API_KEY or os.environ.get("GROQ_API_KEY", "")
-        self.model = settings.GROQ_MODEL
-        self.fallback_model = settings.GROQ_FALLBACK_MODEL
-        self._groq_client = None
+        self.api_key = settings.GEMINI_API_KEY or os.environ.get("GEMINI_API_KEY", "")
+        self.model = settings.LLM_MODEL
+        self.fallback_model = settings.LLM_FALLBACK_MODEL
+        self._models: List[Any] = []
 
         if self.api_key:
             try:
-                from groq import Groq
-                self._groq_client = Groq(api_key=self.api_key, max_retries=settings.GROQ_MAX_RETRIES)
-                logger.info(f"Initialized live Groq client with model: {self.model}")
+                from langchain_google_genai import ChatGoogleGenerativeAI
+                self._models = [
+                    ChatGoogleGenerativeAI(model=m, google_api_key=self.api_key,
+                                           temperature=settings.LLM_TEMPERATURE,
+                                           max_retries=settings.LLM_MAX_RETRIES,
+                                           timeout=settings.LLM_TIMEOUT_S)
+                    for m in dict.fromkeys([self.model, self.fallback_model]) if m
+                ]
+                logger.info(f"Initialized Gemini models: {[self.model, self.fallback_model]}")
             except Exception as e:
-                logger.warning(f"Could not initialize Groq client: {e}. Using extractive fallback.")
+                logger.warning(f"Could not initialize Gemini: {e}. Using extractive fallback.")
         else:
-            logger.info("No GROQ_API_KEY provided. Operating in extractive (offline) mode.")
+            logger.info("No GEMINI_API_KEY provided. Operating in extractive (offline) mode.")
 
     @property
     def is_live(self) -> bool:
-        return self._groq_client is not None
+        return bool(self._models)
+
+    @property
+    def chat_models(self) -> List[Any]:
+        """Configured LangChain chat models, main model first (used by the tool-calling agent)."""
+        return list(self._models)
+
+    def disable(self, reason: str) -> None:
+        logger.error(f"Gemini rejected the API key ({reason}). Switching to extractive mode for this session.")
+        self._models = []
 
     def generate(
         self,
@@ -58,43 +85,34 @@ class ClinicalLLMClient:
         retrieved_context: Optional[List[Dict[str, Any]]] = None,
         question: Optional[str] = None,
     ) -> ClinicalLLMResponse:
-        """Generate with Groq (primary model, then fallback model), else build an extractive answer.
+        """Generate with Gemini (main model, then fallback model), else build an extractive answer.
 
-        temperature defaults to GROQ_TEMPERATURE. Transient errors are retried by the Groq
-        client GROQ_MAX_RETRIES times before the next model is tried.
+        Transient errors (rate limits, overload) are retried LLM_MAX_RETRIES times by the client
+        before the next model is tried. `temperature` is kept for API compatibility; Gemini 3
+        models use fixed sampling defaults.
         """
-        if self._groq_client:
-            messages = []
-            if system_prompt:
-                messages.append({"role": "system", "content": system_prompt})
-            messages.append({"role": "user", "content": prompt})
-            temp = settings.GROQ_TEMPERATURE if temperature is None else temperature
-
-            for model in dict.fromkeys([self.model, self.fallback_model]):
-                if not model:
-                    continue
+        if self._models:
+            from langchain_core.messages import HumanMessage, SystemMessage
+            messages = ([SystemMessage(system_prompt)] if system_prompt else []) + [HumanMessage(prompt)]
+            for chat in list(self._models):
                 try:
-                    res = self._groq_client.chat.completions.create(
-                        model=model, messages=messages, temperature=temp, max_tokens=max_tokens,
-                    )
-                    usage = res.usage
+                    res = chat.invoke(messages, max_output_tokens=max_tokens)
+                    usage = res.usage_metadata or {}
                     return ClinicalLLMResponse(
-                        content=res.choices[0].message.content or "",
-                        model=model,
-                        prompt_tokens=usage.prompt_tokens if usage else 0,
-                        completion_tokens=usage.completion_tokens if usage else 0,
-                        total_tokens=usage.total_tokens if usage else 0,
+                        content=res.text or "",
+                        model=(res.response_metadata or {}).get("model_name", chat.model),
+                        prompt_tokens=usage.get("input_tokens", 0),
+                        completion_tokens=usage.get("output_tokens", 0),
+                        total_tokens=usage.get("total_tokens", 0),
                         is_fallback=False,
                         grounded_evidence=retrieved_context or [],
                     )
                 except Exception as e:
-                    if type(e).__name__ in ("AuthenticationError", "PermissionDeniedError"):
-                        # A bad key fails for every model and every later call: stop using Groq.
-                        logger.error(f"Groq rejected the API key ({e}). Switching to extractive mode for this session.")
-                        self._groq_client = None
+                    if is_auth_error(e):
+                        self.disable(str(e)[:200])
                         break
-                    logger.warning(f"Groq request with model '{model}' failed: {e}")
-            logger.warning("All Groq models failed. Using extractive fallback.")
+                    logger.warning(f"Gemini request with model '{chat.model}' failed: {str(e)[:300]}")
+            logger.warning("All Gemini models failed. Using extractive fallback.")
 
         return self._extractive_response(prompt, question, retrieved_context or [])
 
