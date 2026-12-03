@@ -150,9 +150,34 @@
             document.getElementById('questionInput').value = text;
         }
 
+        // Plain-text message in the answer panel (textContent, so server text is never parsed as HTML).
+        function showAnswerMessage(text, color) {
+            const box = document.getElementById('finalAnswer');
+            const span = document.createElement('span');
+            span.style.color = color;
+            span.textContent = text;
+            box.replaceChildren(span);
+            document.getElementById('evidenceStatus').textContent = 'Waiting for query';
+        }
+
+        // Ctrl+Enter (Cmd+Enter on Mac) in the question box runs the query.
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('questionInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    submitQuery();
+                }
+            });
+        });
+
         async function submitQuery() {
-            const question = document.getElementById('questionInput').value.trim();
-            if (!question) return;
+            const input = document.getElementById('questionInput');
+            const question = input.value.trim();
+            if (!question) {
+                showAnswerMessage('Please type a clinical question first.', '#b45309');
+                input.focus();
+                return;
+            }
 
             const btn = document.getElementById('runBtn');
             const spinner = document.getElementById('spinner');
@@ -168,13 +193,16 @@
                 });
 
                 if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
+                    // Show the server's explanation (FastAPI puts it in "detail") rather than only the status code.
+                    let detail = '';
+                    try { detail = (await response.json()).detail || ''; } catch (e) { /* not JSON */ }
+                    throw new Error(detail ? `${detail} (HTTP ${response.status})` : `HTTP error ${response.status}`);
                 }
 
                 const data = await response.json();
                 renderResults(data);
             } catch (err) {
-                document.getElementById('finalAnswer').innerHTML = `<span style="color: #ef4444;">Error executing query: ${err.message}</span>`;
+                showAnswerMessage(`Error executing query: ${err.message}`, '#ef4444');
             } finally {
                 btn.disabled = false;
                 spinner.style.display = 'none';

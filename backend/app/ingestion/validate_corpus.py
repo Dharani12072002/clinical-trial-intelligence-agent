@@ -1,6 +1,7 @@
 import json
 import sys
 from pathlib import Path
+from backend.app.core.config import settings
 from backend.app.core.logging import get_logger
 from backend.app.ingestion.pdf_loader import PDFLoader
 from backend.app.ingestion.chunking import DocumentChunker
@@ -13,7 +14,7 @@ def run_corpus_validation():
     print("          CLINICAL TRIAL INTELLIGENCE PLATFORM - CORPUS VALIDATION & CHUNKING AUDIT")
     print("=" * 105)
 
-    loader = PDFLoader(raw_data_dir="data/raw")
+    loader = PDFLoader(raw_data_dir=str(settings.DATA_DIR))
     documents = loader.load_corpus()
 
     stats = loader.get_corpus_statistics(documents)
@@ -98,7 +99,7 @@ if __name__ == "__main__":
     captured_text = captured_io.getvalue()
 
     # Capture genuine screenshot immediately
-    capturer = ScreenshotCapturer(output_dir="academic_deliverables/screenshots")
+    capturer = ScreenshotCapturer(output_dir=str(settings.SCREENSHOTS_DIR))
     screenshot_path = capturer.capture_console_output(
         command="python -m backend.app.ingestion.validate_corpus",
         output_text=captured_text,
@@ -121,6 +122,8 @@ if __name__ == "__main__":
         "chunking_evaluations": eval_results,
         "screenshot_evidence": str(screenshot_path)
     }
-    with open("academic_deliverables/corpus_validation_report.json", "w", encoding="utf-8") as f:
+    # Resolved from the project root, so the report lands in the same place from any working folder.
+    report_path = settings.PROJECT_ROOT / "academic_deliverables" / "corpus_validation_report.json"
+    with open(report_path, "w", encoding="utf-8") as f:
         json.dump(report_data, f, indent=2)
-    print(f"\n[Artifact Generated] JSON validation report: academic_deliverables/corpus_validation_report.json")
+    print(f"\n[Artifact Generated] JSON validation report: {report_path}")

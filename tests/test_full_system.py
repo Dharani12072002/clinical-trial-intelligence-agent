@@ -79,6 +79,14 @@ def test_langgraph_workflow_execution():
     assert "Disclaimer" in result["final_answer"]
     assert "Page" in result["final_answer"]
 
+def test_empty_question_is_rejected_with_a_reason():
+    client = TestClient(app)
+    for question in ("", "   "):
+        res = client.post("/api/query", json={"question": question})
+        assert res.status_code == 400
+        assert "empty" in res.json()["detail"].lower()  # the UI shows this detail to the user
+
+
 def test_fastapi_endpoints():
     client = TestClient(app)
     

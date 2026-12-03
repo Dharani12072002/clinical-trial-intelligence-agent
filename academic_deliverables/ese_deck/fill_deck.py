@@ -1,7 +1,8 @@
 """Fill the Lab ESE template with the Clinical Trial Intelligence Agent content.
 
-Every value here comes from the repository or from evaluation/results/before_fixes.json
-(the last valid evaluation run). Usage: python fill_deck.py template.pptx architecture.png out.pptx
+Every value here comes from the repository or from evaluation/results/final_gemini.json
+(the final valid evaluation run, Google Gemini). Example screenshots come from the live app
+(live_example_shots.py). Usage: python fill_deck.py template.pptx architecture.png out.pptx
 """
 import copy
 import sys

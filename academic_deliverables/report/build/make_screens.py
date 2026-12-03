@@ -1,21 +1,24 @@
-"""Render the real web UI with logged answers from evaluation/results/before_fixes.json.
+"""Render the real web UI with logged answers from an evaluation run (default: final_gemini.json).
 
-Builds the same JSON the API returns (/api/query) for two logged queries, injects it into a copy of
+Builds the same JSON the API returns (/api/query) for logged queries, injects it into a copy of
 frontend/static/index.html via the page's own renderResults(), and writes HTML files to screenshot.
+Usage: python make_screens.py OUT_DIR [Q2 Q10 ...]   (set RUN_FILE to use another results file)
 """
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
-ROOT = Path(r"D:\RAG project\project")
+ROOT = Path(__file__).resolve().parents[3]  # project root: academic_deliverables/report/build/ -> project
 OUT = Path(sys.argv[1])
 sys.path.insert(0, str(ROOT))
 import logging; logging.disable(logging.WARNING)  # noqa: E401,E702
 import chromadb  # noqa: E402
 from backend.app.core.config import settings  # noqa: E402
 
-run = json.loads((ROOT / "evaluation/results/before_fixes.json").read_text(encoding="utf-8"))
+RUN_FILE = os.environ.get("RUN_FILE", "evaluation/results/final_gemini.json")
+run = json.loads((ROOT / RUN_FILE).read_text(encoding="utf-8"))
 rows = {r["id"]: r for r in run["rows"]}
 col = chromadb.PersistentClient(path=str(settings.CHROMA_PERSIST_DIR)).get_collection(settings.COLLECTION_NAME)
 

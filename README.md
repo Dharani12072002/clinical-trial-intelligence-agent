@@ -77,8 +77,32 @@ and sentences from the retrieved passages.
 .venv\Scripts\python -m pytest -q
 ```
 
-Covers PDF loading, the vector store, hybrid retrieval, citation parsing, number verification,
-the calculator tools, the LangChain tool loop, abstention, and the API.
+Covers PDF loading, the vector store, hybrid retrieval and RRF fusion, citation parsing, number
+verification, the calculator tools, the LangChain tool loop, the revision loop, abstention, and the API.
+
+## Evaluation
+
+`evaluation/test_set.json` holds 10 queries (8 answerable, 2 off-topic that must be refused), each
+with an expected answer quoted from the PDFs, the expected document and pages, and key facts.
+
+```powershell
+.venv\Scripts\python -u evaluation\run_evaluation.py --index-time
+```
+
+The script runs every query through the full system and two baselines (plain LLM and plain RAG,
+same model), scores retrieval, faithfulness, citation accuracy, key-fact recall, routing and tool
+use, and saves `evaluation/results/latest.json` and `latest_summary.md`. It pauses between queries
+(`--pause`, default 20 s) to stay within the Gemini free tier, and marks a run **NOT VALID** if any
+answer came from offline mode. `--no-baselines` skips the baselines; `--reuse-system FILE` scores
+new baselines against the system answers in an earlier run.
+
+| File in `evaluation/results/` | What it is |
+|---|---|
+| `final_gemini.json` / `_summary.md` | Final valid run (gemini-3.5-flash-lite), used in the report and slides |
+| `latest.json` / `_summary.md` | Copy of the most recent run (currently the final run) |
+| `gemini_system_run.json` | System answers reused by the final run; its own baselines were not valid |
+| `before_fixes.json` | Earlier valid run with Groq gpt-oss-120b, before the Gemini move; kept for history |
+| `invalid/` | Runs cut short by Groq rate limits; not used for any result |
 
 ## Configuration (`.env`)
 
@@ -87,6 +111,9 @@ the calculator tools, the LangChain tool loop, abstention, and the API.
 | `LLM_MODEL` / `LLM_FALLBACK_MODEL` | `gemini-3.5-flash-lite` / `gemini-3.5-flash` | Gemini models (Google AI Studio) |
 | `MIN_EVIDENCE_SIMILARITY` | `0.40` | Best-passage cosine similarity needed to answer |
 | `COMPRESS_CONTEXT` | `true` | Send only relevant sentences of each passage to the LLM |
+| `RRF_K` | `60` | Reciprocal rank fusion constant: each ranking adds weight / (RRF_K + rank) |
+| `RRF_BM25_WEIGHT` / `RRF_DENSE_WEIGHT` / `RRF_PARENT_WEIGHT` | `0.5` each | Weight of each ranking in the fusion (0 turns one off) |
+| `LLM_TIMEOUT_S` | `60` | Seconds before a single Gemini request is abandoned |
 | `CHUNK_SIZE` / `CHUNK_OVERLAP` | `1600` / `160` | Chunking (re-run ingestion after changing) |
 
 ## Project structure

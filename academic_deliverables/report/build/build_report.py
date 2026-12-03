@@ -21,7 +21,7 @@ from docx.text.paragraph import Paragraph
 
 TEMPLATE, OUT = sys.argv[1], sys.argv[2]
 HERE = Path(__file__).parent
-ROOT = Path(r"D:\RAG project\project")
+ROOT = Path(__file__).resolve().parents[3]  # project root: academic_deliverables/report/build/ -> project
 PROMPT = "9C4A06"
 
 TITLE = "Clinical Trial Intelligence Agent: An Evidence-Verified Multi-Agent RAG System for Type 2 Diabetes Clinical Trials"
