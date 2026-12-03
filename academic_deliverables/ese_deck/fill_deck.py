@@ -258,7 +258,7 @@ SYSTEM_EVAL = [  # metric, baseline, ours, notes
      "Plain LLM answered Q10 (World Cup); plain RAG refused the answerable Q2"),
 ]
 REFERENCES = ("Data: SUSTAIN-6 (NEJM 2016;375:1834), LEADER (NEJM 2016;375:311), DECLARE-TIMI 58 (NEJM "
-              "2019;380:347), GRADE (NEJM 2022;387:1063), ADA Standards of Care 2026 §9-10, 3 sub-analyses; DOIs "
+              "2019;380:347), GRADE (NEJM 2022;387:1063), ADA Standards of Care 2026 §9-10, 2 DECLARE sub-analyses and 1 review; DOIs "
               "in data_sources.md. Models: all-MiniLM-L6-v2 (Reimers & Gurevych 2019); Google Gemini "
               "gemini-3.5-flash-lite / gemini-3.5-flash. Methods: BM25 (Robertson & Zaragoza 2009), reciprocal "
               "rank fusion (Cormack et al. 2009), LangGraph, LangChain. Code: "

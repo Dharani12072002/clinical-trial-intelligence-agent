@@ -407,8 +407,8 @@ P("[250 to 300 words",
   "can state numbers that appear in no source, which is unacceptable in a clinical setting. This project builds "
   "the Clinical Trial Intelligence Agent, a retrieval-augmented multi-agent system that answers questions only "
   "from nine source documents (the SUSTAIN-6, LEADER, DECLARE-TIMI 58 and GRADE trials, two sections of the ADA "
-  "2026 Standards of Care and three sub-analyses) and checks every number in its answer against the passage it "
-  "cites.",
+  "2026 Standards of Care, two sub-analyses of DECLARE-TIMI 58 and a review article) and checks every number in "
+  "its answer against the passage it cites.",
   "The 152 pages are split into 613 chunks, embedded with all-MiniLM-L6-v2 and stored in ChromaDB. A LangGraph "
   "workflow coordinates a planner, a hybrid retriever (BM25, dense and parent-document search fused by "
   "reciprocal rank fusion), an analysis agent, a LangChain tool-calling answer agent with risk-reduction "
@@ -497,7 +497,8 @@ P("[3 to 6 measurable objectives",
         "result."))
 P("[What the system does and does not do",
   "The system answers English questions about the nine documents listed in Table 3.1: the results of the "
-  "SUSTAIN-6, LEADER, DECLARE-TIMI 58 and GRADE trials, three published sub-analyses, and the pharmacologic "
+  "SUSTAIN-6, LEADER, DECLARE-TIMI 58 and GRADE trials, two published sub-analyses of DECLARE-TIMI 58, a review "
+  "of the cardiovascular safety of semaglutide, and the pharmacologic "
   "and cardiovascular sections of the ADA Standards of Care 2026. It returns a cited answer, the retrieved "
   "passages and a verification report, and it computes simple derived statistics with calculator tools.",
   "It does not answer questions outside these documents, does not give treatment advice for individual "
@@ -630,7 +631,26 @@ P("[Cleaning, deduplication",
   "comparison time, so the stored chunks remain exact copies of the PDFs.",
   "**Knowledge base and test split.** All nine documents form the knowledge base. The 10 test queries "
   "(Appendix B) were written separately, with expected answers quoted from the PDFs and their page numbers; they "
-  "are not used to build or tune the index.")
+  "are not used to build or tune the index.",
+  "**Corpus statistics.** Table 3.2 gives the size of each document in the index. The two guideline sections are "
+  "the longest documents and contribute 327 of the 613 chunks (53%), the four trial reports 162 (26%) and the "
+  "three supporting papers 124 (20%). The primary-prevention author manuscript has the shortest chunks (mean "
+  "1,094 characters) because its double-spaced pages with line numbers carry less text per page. When the planner "
+  "recognises a trial, retrieval is restricted to that trial's documents, so the larger guideline share does not "
+  "compete with trial passages for trial questions.",
+  ("tcap", "Table 3.2 Corpus statistics (from the ChromaDB index)"),
+  ("table", 9, ["Document", "Category", "Pages", "Chunks", "Mean chunk length (chars)"], [
+      ["ADA Standards of Care 2026, Section 9", "Guideline", "33", "166", "1,417"],
+      ["ADA Standards of Care 2026, Section 10", "Guideline", "30", "161", "1,461"],
+      ["GRADE glycemic outcomes", "Clinical trial", "12", "43", "1,367"],
+      ["LEADER trial report", "Clinical trial", "12", "42", "1,360"],
+      ["DECLARE-TIMI 58 trial report", "Clinical trial", "11", "39", "1,383"],
+      ["SUSTAIN-6 trial report", "Clinical trial", "11", "38", "1,373"],
+      ["Nauck and Quast review", "Supporting paper", "10", "42", "1,398"],
+      ["Cahn et al., primary-prevention analysis", "Supporting paper", "23", "42", "1,094"],
+      ["Oyama et al., obesity analysis", "Supporting paper", "10", "40", "1,391"],
+      ["Total", "", "152", "613", "1,391"],
+  ], [2.6, 1.15, 0.55, 0.6, 0.85]))
 fill_table(TABLES[10], [
     ["Hardware", "Laptop, AMD Ryzen 7 7445HS CPU, 15 GB RAM, no GPU used; Windows 11"],
     ["LLM(s)", "gemini-3.5-flash-lite via Google AI Studio (fallback gemini-3.5-flash), 60 s timeout, 2 retries [@gemini]"],
@@ -723,18 +743,21 @@ P("[Screens or UI flow",
 # ============================================================================= CHAPTER 5
 fill_table(TABLES[12], [
     ["25MDS004", "Dinesh Babu J", "Data and indexing",
-     "pdf_loader.py, chunking.py, vector_store.py, ingest_pipeline.py, validate_corpus.py", "In commit 2c909fc", "[ ]", ""],
+     "pdf_loader.py, chunking.py, vector_store.py, ingest_pipeline.py, validate_corpus.py", "Commits 2c909fc, 1195644", "[ ]", ""],
     ["25MDS007", "Mehanthika", "Retrieval and grounding",
-     "advanced_retrievers.py (hybrid, compression, parent-document), core/evidence.py, answer prompt", "In commit 2c909fc", "[ ]", ""],
+     "advanced_retrievers.py (hybrid, compression, parent-document), core/evidence.py, answer prompt", "Commits 2c909fc, 1195644", "[ ]", ""],
     ["25MDS011", "Sivadharani R", "Agents and orchestration",
-     "agents/workflow.py, tool_agent.py, tools.py, state.py; revision loop", "In commit 2c909fc", "[ ]", ""],
+     "agents/workflow.py, tool_agent.py, tools.py, state.py; revision loop", "Commits 2c909fc, 1195644", "[ ]", ""],
     ["25MDS002", "Dhanya Shree", "Interface and evaluation",
-     "frontend/static/index.html, api/routes.py, schemas.py, tests/, evaluation/", "In commit 2c909fc", "[ ]", ""],
+     "frontend/static/index.html, api/routes.py, schemas.py, tests/, evaluation/", "Commits 2c909fc, 1195644", "[ ]", ""],
 ])
 note = find_para("Verified by course faculty")
 el = new_p(NORMAL_MODEL)
-add_rich(el, "Note: the repository history has a single commit (2c909fc, pushed by Sivadharani R) that contains all four "
-             "modules; per-member commits were not kept. Shares are to be agreed and filled in by the team.")
+add_rich(el, "Note: the repository history has two commits, both pushed by Sivadharani R: 2c909fc, the first "
+             "complete version (using Groq), and 1195644, which moved the system to Gemini and added the evaluation, "
+             "the fixes described in Chapters 5 and 6, the presentation and this report. Each commit contains work "
+             "from all four modules; per-member commits were not kept. Shares are to be agreed and filled in by "
+             "the team.")
 note.addprevious(el)
 
 MEMBER_SECTIONS = [
@@ -955,7 +978,7 @@ MEMBER_SECTIONS = [
             "/api/health, and **schemas.py** defines the response (answer, chunks, trace, tool calls, verification "
             "report). **frontend/static/index.html** renders the response, including a row for every tool call and "
             "a plain-language verification summary; wide answer tables scroll inside their own box so the page "
-            "works on narrow screens. **tests/** holds 36 pytest tests covering loading, the index, retrieval, "
+            "works on narrow screens. **tests/** holds 37 pytest tests covering loading, the index, retrieval, "
             "citations, number matching, the tools, the revision loop, abstention and the API. "
             "**evaluation/run_evaluation.py** runs the test set through the system and both baselines and writes "
             "the results used in Chapter 6.",
@@ -1035,8 +1058,8 @@ P("[Test query set (size",
   "**Baselines.** *Plain LLM*: the same model (gemini-3.5-flash-lite) answering from its own knowledge. *Plain "
   "RAG*: dense top-5 retrieval from the same index and a single prompt, with no planner, hybrid search, tools or "
   "verification.",
-  f"**Configuration.** Repository commit 2c909fc plus the Gemini migration and evaluation code; chunks "
-  f"1,600/160; top 5; evidence threshold 0.40; model {summ['model']} (fallback {summ['fallback_model']}). The "
+  f"**Configuration.** The code of repository commit 1195644, without the Q5 citation fix that was added to that "
+  f"commit after the run (Section 6.4); chunks 1,600/160; top 5; evidence threshold 0.40; model {summ['model']} (fallback {summ['fallback_model']}). The "
   f"run used for all figures in this chapter is {RUN} (2 December 2026). Every answer came from "
   f"gemini-3.5-flash-lite and none fell back to offline mode. The system answers were produced in one pass and "
   "the baselines in a second pass, with pauses between queries to stay within the free-tier request limit.")
@@ -1068,7 +1091,28 @@ P("[Explain what the numbers mean",
   ], [2.55, 1.45, 0.75, 1.0]),
   "Hybrid retrieval found the expected page for 7 of 8 queries against 3 of 8 for dense search alone, because BM25 "
   "matches the exact trial names, drug names and outcome terms that the expected pages contain. The planner's "
-  "extra queries and target-document filter raised precision from 62% to 82% without losing any document hit.")
+  "extra queries and target-document filter raised precision from 62% to 82% without losing any document hit.",
+  "**Per-query results.** Table 6.3 breaks the results down by query. The three systems differ most on two "
+  "queries. On Q2 only the system answered fully: it computed the absolute risk reduction and number needed to "
+  "treat with the calculator tool and found the paper's own NNT with the search tool, while the plain LLM gave "
+  "neither value and plain RAG refused because its passages did not state them. On Q3 both baselines quoted the "
+  "main MACE hazard ratio, which the system's retrieval missed, so its answer had the right conclusion but no "
+  "statistics. Q8 was the hardest query for all three (system 0%, plain LLM 33%, plain RAG 0%). The longest "
+  "system latency was Q1 (8.3 s), which went through the revision loop.",
+  ("tcap", "Table 6.3 Per-query results of the final run (key facts: share of expected facts in the answer)"),
+  ("table", 12, ["ID", "Query topic", "Verification", "Revised", "Tool calls", "Key facts: system / LLM / RAG",
+                 "Latency (s)"], [
+      ["Q1", "SUSTAIN-6 primary outcome", "PASSED", "Yes", "1", "100% / 100% / 100%", "8.34"],
+      ["Q2", "LEADER ARR and NNT", "PASSED", "No", "2", "100% / 0% / 0% (refused)", "5.78"],
+      ["Q3", "DECLARE-TIMI 58 MACE", "No numbers", "No", "0", "0% / 100% / 100%", "4.03"],
+      ["Q4", "DECLARE-TIMI 58 CV death or HHF", "PASSED", "No", "0", "67% / 100% / 67%", "3.87"],
+      ["Q5", "SUSTAIN-6 % risk reduction", "PASSED (wrong CI, Section 6.4)", "No", "1", "100% / 100% / 100%", "4.40"],
+      ["Q6", "GRADE most effective drugs", "PASSED", "No", "0", "100% / 100% / 100%", "4.77"],
+      ["Q7", "ADA heart-failure recommendation", "No numbers", "No", "1", "100% / 100% / 0%", "4.31"],
+      ["Q8", "DECLARE-TIMI 58 multiple-risk-factor cohort", "PASSED", "No", "1", "0% / 33% / 0%", "6.16"],
+      ["Q9", "Share price (off-topic)", "ABSTAINED", "-", "0", "refused / refused / refused", "1.10"],
+      ["Q10", "2022 World Cup (off-topic)", "ABSTAINED", "-", "0", "refused / answered / refused", "0.89"],
+  ], [0.4, 1.45, 1.05, 0.55, 0.5, 1.25, 0.55]))
 P("[Routing accuracy, tool-call",
   "**Routing.** All 10 queries were routed correctly (100%): the evidence gate passed the 8 answerable queries "
   "and the planner flagged both off-topic queries, which were refused in about 1 s without generating an answer.",
@@ -1084,11 +1128,18 @@ P("[Routing accuracy, tool-call",
   "model fails (gemini-3.5-flash after gemini-3.5-flash-lite), an offline mode that only quotes retrieved "
   "statistics and sentences when no model is available, and the evaluator–optimizer revision loop. In the final "
   "run the verifier requested one revision (Q1, a confidence interval taken from the wrong outcome) and the "
-  "revised answer passed with the correct interval. No answer needed the fallback model.")
+  "revised answer passed with the correct interval. No answer needed the fallback model.",
+  "**Repeat runs.** The evaluation used one run per query. When Q1, Q2, Q6 and Q10 were re-run through the live "
+  "web interface for the presentation, with the final code, every answer was again correct and passed "
+  "verification or was refused, but details varied between runs. Q1's first draft did not need a revision, and "
+  "in one of two Q2 runs the model worded its answer so that the verifier checked 9 numbers (2 computed) rather "
+  "than 11 (4 computed). Q5 was re-run twice after the citation fix and gave the correct interval both times. "
+  "Gemini 3 models use fixed sampling defaults (the temperature setting is ignored), so answers vary from run to "
+  "run; this is why repeated runs are listed as future work (Section 8.2).")
 P("[At least 5 failure cases",
-  "Table 6.3 lists the failures found by reading every answer, not only the scores, together with their root "
+  "Table 6.4 lists the failures found by reading every answer, not only the scores, together with their root "
   "causes and the fixes tried.",
-  ("tcap", "Table 6.3 Error analysis"),
+  ("tcap", "Table 6.4 Error analysis"),
   ("table", 17, ["Query", "What went wrong", "Root cause", "Fix tried"], [
       ["Q1 SUSTAIN-6 primary outcome", "First draft gave HR 0.74 with CI 0.51–1.08, the interval for nonfatal "
        "MI", "Generation: wrong outcome attribution; each number exists in the paper, so rule checks pass",
@@ -1140,7 +1191,8 @@ P("[Personal data handled",
   "meant to run on a local machine; a shared deployment would need authentication and a data-processing "
   "agreement with the model provider.")
 P("[Possible biases in the data",
-  "**Corpus coverage.** The corpus covers four trials, three sub-analyses and two guideline sections; questions "
+  "**Corpus coverage.** The corpus covers four trials, two sub-analyses, one review and two guideline sections; "
+  "questions "
   "about other drugs or trials are answered from fragments or refused, so the system can appear to favour the "
   "covered drugs.",
   "**Trial populations.** The trials enrolled specific populations (for example, adults with type 2 diabetes at "
@@ -1211,8 +1263,8 @@ write(refs_anchor, [f"[{i}] {REFS[k]}" for i, k in enumerate(ORDER, start=1)])
 # ============================================================================= APPENDICES
 fill_table(TABLES[18], [
     ["Repository URL", REPO],
-    ["Commit hash of submitted version", "2c909fc (initial). [Replace with the hash of the final submitted commit: "
-     "git rev-parse --short HEAD]"],
+    ["Commit hash of submitted version", "1195644 (final code, evaluation logs and presentation; the first version was "
+     "2c909fc). [If a later commit is submitted, replace with: git rev-parse --short HEAD]"],
     ["Environment file", "requirements.txt (Python 3.11; pinned versions)"],
     ["How to run", "1. py -3.11 -m venv .venv\n2. .venv\\Scripts\\python -m pip install -r requirements.txt\n"
                    "3. copy .env.example .env and set GEMINI_API_KEY\n4. Download the PDFs in data_sources.md into "
