@@ -106,18 +106,37 @@ def extract_numeric_claims(answer: str, question: str = "") -> List[str]:
 
 
 _CITE_RE = re.compile(r"\[S(\d+)\]")
-# One bracket holding several sources, possibly mixed with Calc: [S1, S3], [S1; 3], [S1, Calc], 【Calc, S2】
+# One bracket holding several sources, possibly mixed with Calc or written as a range:
+# [S1, S3], [S1; 3], [S1, Calc], 【Calc, S2】, [S1-S3], [S2–4]
+_SOURCE_TOKEN = r"S?\d+(?:\s*[-–]\s*S?\d+)?"
 _ANY_CITE_RE = re.compile(
-    r"[\[【]\s*((?:S\d+|Calc)(?:\s*[,;]\s*(?:S?\d+|Calc))*)\s*[\]】]", re.I
+    rf"[\[【]\s*((?:S\d+(?:\s*[-–]\s*S?\d+)?|Calc)(?:\s*[,;]\s*(?:{_SOURCE_TOKEN}|Calc))*)\s*[\]】]", re.I
 )
+# A range wider than this is more likely a typo than a real citation; it is left unexpanded.
+_MAX_CITE_RANGE = 10
+
+
+def _expand_source_token(tok: str) -> List[str]:
+    """'S3' -> ['S3']; 'S1-S3' or 'S1–3' -> ['S1', 'S2', 'S3']."""
+    nums = [int(n) for n in re.findall(r"\d+", tok)]
+    if len(nums) == 2 and nums[0] <= nums[1] and nums[1] - nums[0] < _MAX_CITE_RANGE:
+        return [f"S{n}" for n in range(nums[0], nums[1] + 1)]
+    return [f"S{n}" for n in nums]
 
 
 def normalize_citations(answer: str) -> str:
-    """Rewrite citation variants models produce (【S3】, [S1, S3], [S1; 3], [S1, Calc]) as [S1][S3][Calc]."""
+    """Rewrite citation variants models produce as one bracket per source.
+
+    【S3】, [S1, S3], [S1; 3], [S1, Calc] and ranges such as [S1-S3] become [S1][S3], [S1][Calc],
+    [S1][S2][S3] and so on, so every source is recognised by the verifier.
+    """
     def fix(m: re.Match) -> str:
         out = []
         for tok in re.split(r"\s*[,;]\s*", m.group(1).strip()):
-            out.append("[Calc]" if tok.lower() == "calc" else f"[S{re.sub(r'[^0-9]', '', tok)}]")
+            if tok.lower() == "calc":
+                out.append("[Calc]")
+            else:
+                out.extend(f"[{s}]" for s in _expand_source_token(tok))
         return "".join(out)
     return _ANY_CITE_RE.sub(fix, answer)
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z*#(\[])")

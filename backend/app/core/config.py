@@ -26,6 +26,11 @@ class Settings(BaseSettings):
 
     # Retrieval: minimum cosine similarity of the best chunk before the workflow will answer
     MIN_EVIDENCE_SIMILARITY: float = 0.40
+    # Hybrid retrieval: reciprocal rank fusion. Each ranking adds weight / (RRF_K + rank) to a chunk's score.
+    RRF_K: int = 60
+    RRF_BM25_WEIGHT: float = 0.5
+    RRF_DENSE_WEIGHT: float = 0.5
+    RRF_PARENT_WEIGHT: float = 0.5
     # Send only the relevant sentences of each retrieved passage to the LLM
     COMPRESS_CONTEXT: bool = True
 

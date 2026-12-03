@@ -2,6 +2,7 @@ from typing import Dict, List, Optional, Any
 from rank_bm25 import BM25Okapi
 import re
 
+from backend.app.core.config import settings
 from backend.app.core.evidence import query_terms
 from backend.app.core.logging import get_logger
 from backend.app.ingestion.vector_store import ClinicalVectorStore
@@ -35,17 +36,22 @@ class HybridRetriever:
         self,
         query: str,
         top_k: int = 5,
-        bm25_weight: float = 0.5,
-        dense_weight: float = 0.5,
-        rrf_k: int = 60,
-        parent_weight: float = 0.5,
+        bm25_weight: Optional[float] = None,
+        dense_weight: Optional[float] = None,
+        rrf_k: Optional[int] = None,
+        parent_weight: Optional[float] = None,
         doc_names: Optional[List[str]] = None,
     ) -> List[Dict[str, Any]]:
         """Fuse BM25 and dense rankings with RRF.
 
         doc_names restricts both searches to those documents. Every result carries its
-        cosine similarity to the query, including chunks found only by BM25.
+        cosine similarity to the query, including chunks found only by BM25. Weights and
+        rrf_k default to the RRF_* settings (config.py / .env).
         """
+        bm25_weight = settings.RRF_BM25_WEIGHT if bm25_weight is None else bm25_weight
+        dense_weight = settings.RRF_DENSE_WEIGHT if dense_weight is None else dense_weight
+        parent_weight = settings.RRF_PARENT_WEIGHT if parent_weight is None else parent_weight
+        rrf_k = settings.RRF_K if rrf_k is None else rrf_k
         allowed = set(doc_names) if doc_names else None
 
         # 1. BM25 Search (chunks with no matching term are skipped)

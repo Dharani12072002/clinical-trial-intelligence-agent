@@ -164,6 +164,67 @@ def test_citation_variants_are_normalized():
         "26% (HR 0.74) [S1][Calc] and [Calc][S2]"
 
 
+def test_citation_ranges_are_expanded():
+    from backend.app.core.evidence import normalize_citations
+    assert normalize_citations("HR 0.74 [S1-S3].") == "HR 0.74 [S1][S2][S3]."
+    assert normalize_citations("see [S2–4] and [S1, S4-S5, Calc]") == "see [S2][S3][S4] and [S1][S4][S5][Calc]"
+    # Not citations: plain numeric brackets and confidence intervals are left alone.
+    assert normalize_citations("(HR 0.74 [0.58-0.95]) [1-3]") == "(HR 0.74 [0.58-0.95]) [1-3]"
+    # Implausibly wide or reversed ranges are not expanded into dozens of sources.
+    assert normalize_citations("[S1-S30]") == "[S1][S30]"
+
+
+def _toy_hybrid():
+    """Hybrid retriever over 6 toy chunks with a stub dense store (no ChromaDB, no model)."""
+    from backend.app.ingestion.advanced_retrievers import HybridRetriever
+    from backend.app.ingestion.chunking import ChunkData
+
+    def chunk(cid, text):
+        return ChunkData(chunk_id=cid, doc_id="d", doc_name="D.pdf", category="Clinical Trial", page_number=1,
+                         chunk_index=0, strategy="recursive", text=text, char_count=len(text),
+                         word_count=len(text.split()))
+
+    chunks = [chunk("bm25_only", "liraglutide liraglutide leader trial outcome"),
+              chunk("both", "leader liraglutide cardiovascular results"),
+              chunk("dense_only", "glucagon-like peptide agonist heart events"),
+              chunk("f1", "glycated hemoglobin target"), chunk("f2", "metformin dose"),
+              chunk("f3", "renal function decline")]
+
+    class StubStore:
+        def query(self, query, top_k=5, where=None):
+            return [{"chunk_id": "dense_only", "rank": 1, "similarity": 0.8},
+                    {"chunk_id": "both", "rank": 2, "similarity": 0.7}]
+
+        def cosine_similarities(self, query, ids):
+            return {i: 0.1 for i in ids}
+
+    return HybridRetriever(StubStore(), chunks)
+
+
+def test_rrf_ranks_chunks_found_by_both_retrievers_first():
+    from backend.app.core.config import settings
+    hits = _toy_hybrid().retrieve("liraglutide leader", top_k=3)
+    ranked = [h["chunk_id"] for h in hits]
+    # "both" is BM25 #2 and dense #2: 0.5/62 + 0.5/62 beats a single first place (0.5/61).
+    assert ranked[0] == "both" and set(ranked[1:]) == {"bm25_only", "dense_only"}
+    k, w = settings.RRF_K, settings.RRF_BM25_WEIGHT
+    assert hits[0]["rrf_score"] == round(w / (k + 2) + settings.RRF_DENSE_WEIGHT / (k + 2), 5)
+    assert hits[0]["bm25_rank"] == 2 and hits[0]["dense_rank"] == 2
+    # BM25-only hits still get a cosine similarity for the evidence gate.
+    assert next(h for h in hits if h["chunk_id"] == "bm25_only")["similarity"] == 0.1
+
+
+def test_rrf_weights_come_from_settings_and_can_be_overridden(monkeypatch):
+    from backend.app.core.config import settings
+    monkeypatch.setattr(settings, "RRF_DENSE_WEIGHT", 0.0)
+    hits = _toy_hybrid().retrieve("liraglutide leader", top_k=3)
+    # Dense ranking switched off via settings: dense-only hits score 0 and BM25's first place wins.
+    assert hits[0]["chunk_id"] == "bm25_only"
+    assert next(h for h in hits if h["chunk_id"] == "dense_only")["rrf_score"] == 0
+    ranked = [h["chunk_id"] for h in _toy_hybrid().retrieve("liraglutide leader", top_k=3, dense_weight=0.5)]
+    assert ranked[0] == "both"  # an explicit argument still wins over the setting
+
+
 def test_outcome_reviewer_sees_calculator_inputs_and_checks_calc_sentences(monkeypatch):
     """The reviewer gets each calculator call's inputs and is not told to skip [Calc] sentences."""
     seen = {}
